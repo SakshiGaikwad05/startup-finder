@@ -24,7 +24,7 @@ function Row({ icon, label, href, text }: { icon: IconName; label: string; href:
 export default function ContactPage() {
   return (
     <InfoPage title="Contact" subtitle="Questions, feedback or a data request? Get in touch.">
-      <ul className="space-y-2">
+      <ul className="space-y-2 py-5">
         <Row icon="mail" label="Email" href={`mailto:${CONTACT.email}`} text={CONTACT.email} />
         <Row icon="github" label="GitHub" href={CONTACT.github} text="github.com/SakshiGaikwad05" />
         <Row icon="globe" label="Portfolio" href={CONTACT.portfolio} text="sakshii.tech" />
