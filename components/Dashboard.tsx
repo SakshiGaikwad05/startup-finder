@@ -28,9 +28,9 @@ const SORTS: [FilterState["sort"], string][] = [
 ];
 
 const HOW_IT_WORKS: [IconName, string, string][] = [
-  ["search", "We find startups", "From Y Combinator, funding news, job boards and company careers pages."],
-  ["file", "We match them to you", "Every job is scored on role, skills, location and experience."],
-  ["briefcase", "You apply and track", "Open the job, email the team, and keep track under Applications."],
+  ["search", "Find startups", "YC, funding news and job boards."],
+  ["file", "Match to you", "Every job scored on role, skills and location."],
+  ["briefcase", "Apply & track", "Apply and follow up in one place."],
 ];
 
 function ago(iso: string) {
@@ -265,7 +265,7 @@ export function Dashboard() {
   else if (running && startups?.length)
     banner = (
       <Banner tone="progress">
-        <b className="font-semibold">Looking for new startups.</b> This takes about 3 minutes. Keep browsing, new results appear here on their own.
+        <b className="font-semibold">Finding new startups</b>. About 3 minutes. Results appear here as they arrive.
         {lastLog && <span className="mt-0.5 block truncate text-xs text-gray-500">{lastLog}</span>}
       </Banner>
     );
@@ -288,19 +288,23 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          {name && <p className="text-sm font-medium text-gray-500">Hi {name.split(" ")[0]},</p>}
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-[28px]">Startups hiring for you</h1>
-          <p className="mt-1 text-sm text-gray-600">
-            {lastRunLabel ? `Last checked ${lastRunLabel}` : "Not checked yet"}
-            {startups && startups.length > 0 && ` · ${startups.length} startups found so far`}
-          </p>
+      <header className="hero-panel reveal-up p-5 sm:p-7">
+        <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <span className="eyebrow">Your daily shortlist</span>
+            <h1 className="display-hero mt-3">Startups hiring for you</h1>
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-gray-600">
+              <span className="signal-dot" aria-hidden="true" />
+              {name ? `Hi ${name.split(" ")[0]} · ` : ""}
+              {lastRunLabel ? `Checked ${lastRunLabel}` : "Not checked yet"}
+              {!!startups?.length && ` · ${startups.length} found`}
+            </p>
+          </div>
+          <button onClick={() => findToday()} disabled={running} className={`${btnPrimary} w-full sm:w-auto`}>
+            <Icon name={running ? "spinner" : "refresh"} className="h-4 w-4" />
+            {running ? "Finding…" : "Find Startups Today"}
+          </button>
         </div>
-        <button onClick={() => findToday()} disabled={running} className={`${btnPrimary} w-full sm:w-auto`}>
-          <Icon name={running ? "spinner" : "refresh"} className="h-4 w-4" />
-          {running ? "Finding startups…" : "Find Startups Today"}
-        </button>
       </header>
 
       {banner}
@@ -313,7 +317,7 @@ export function Dashboard() {
             </button>
           }
         >
-          <b className="font-semibold">You&apos;re exploring recently funded startups.</b> Add your skills and we&apos;ll show the jobs that fit you.
+          <b className="font-semibold">Exploring startups.</b> Add your skills to see jobs that fit.
         </Banner>
       )}
 
@@ -331,11 +335,9 @@ export function Dashboard() {
 
       {startups && startups.length === 0 && (
         <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8">
-          <h3 className="font-display text-xl font-semibold text-gray-900">{running ? "Finding startups for you…" : "Let's find your first startups"}</h3>
+          <h3 className="font-display text-xl font-semibold text-gray-900">{running ? "Finding your startups…" : "Let's find your first startups"}</h3>
           <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-gray-600">
-            {running
-              ? "This takes about 3 minutes. Results show up here on their own, so you can leave this page open."
-              : "One click checks the latest startups and matches their jobs to your profile."}
+            {running ? "About 3 minutes. Results appear here on their own." : "One click finds startups and matches jobs to your profile."}
           </p>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
             {HOW_IT_WORKS.map(([icon, title, body], i) => (

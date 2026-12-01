@@ -12,16 +12,14 @@ export default function TermsPage() {
     <InfoPage title="Terms" subtitle="Last updated October 2026">
       <Section title="The service">
         <p>
-          Daily Startup Finder is a free tool that collects public information about startups, their funding and their open jobs,
-          and matches it to your profile. It isn&apos;t an employer, recruiter or job agency. Applications go directly to the
-          companies through their own sites.
+          A free tool that matches public startup and job data to your profile. We&apos;re not an employer or recruiter. You apply
+          directly on company sites.
         </p>
       </Section>
 
       <Section title="Accuracy">
         <p>
-          Jobs, funding and company details come from third-party public sources and can change or be wrong. Always check a job on
-          the company&apos;s own page before applying. Match scores are a guide, not a promise of an interview or offer.
+          Data comes from public sources and may be out of date. Check the company&apos;s own page before applying. Match scores are a guide, not a promise.
         </p>
       </Section>
 

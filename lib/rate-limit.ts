@@ -34,7 +34,7 @@ export function rateLimit(req: Request, name: keyof typeof LIMITS): NextResponse
     buckets.set(key, hits);
     const wait = retryAfter >= 120 ? `${Math.ceil(retryAfter / 60)} minutes` : `${retryAfter} seconds`;
     return NextResponse.json(
-      { error: `Too many requests — please try again in ${wait}.` },
+      { error: `Too many requests. Please try again in ${wait}.` },
       { status: 429, headers: { "Retry-After": String(retryAfter) } }
     );
   }

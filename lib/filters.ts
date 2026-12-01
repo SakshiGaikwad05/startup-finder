@@ -71,8 +71,8 @@ export const STAGE_OPTIONS = ["pre_seed", "seed", "series_a", "series_b_plus"] a
 /** USD amount buckets: [key, label, min, max). */
 export const AMOUNT_BUCKETS: [string, string, number, number][] = [
   ["lt1", "Under $1M", 0, 1e6],
-  ["1to10", "$1M–$10M", 1e6, 1e7],
-  ["10to50", "$10M–$50M", 1e7, 5e7],
+  ["1to10", "$1M-$10M", 1e6, 1e7],
+  ["10to50", "$10M-$50M", 1e7, 5e7],
   ["50plus", "$50M+", 5e7, Infinity],
 ];
 
@@ -85,8 +85,8 @@ export const COUNTRY_OPTIONS = [
 
 export const EXPERIENCE_LEVELS = [
   ["internship", "Internship", "Internships, trainee and apprentice roles"],
-  ["fresher", "Fresher (0–1 yr)", "Internships, entry-level, or 0–1 years asked"],
-  ["junior", "Junior (2–3 yrs)", "Asks for 2–3 years of experience"],
+  ["fresher", "Fresher (0-1 yr)", "Internships, entry-level, or 0-1 years asked"],
+  ["junior", "Junior (2-3 yrs)", "Asks for 2-3 years of experience"],
   ["experienced", "Experienced (4+ yrs)", "Senior titles or 4+ years asked"],
   ["unknown", "Not stated", "The job doesn't say how much experience it needs"],
 ] as const;

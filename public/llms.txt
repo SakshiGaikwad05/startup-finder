@@ -1,0 +1,57 @@
+# Daily Startup Finder
+
+> A free daily shortlist of startups hiring for your skills, with the reason for every match.
+
+Daily Startup Finder scans free, public sources (Y Combinator directory, funding news, remote job boards such as Himalayas, and public careers pages on Greenhouse, Lever and Ashby) and matches each startup to a person's skills, target roles, locations and experience. No sign-up is required. Profiles live in a secure cookie on the user's device, with a private link to reopen on another device. Resumes are read once to detect skills and are never stored.
+
+## Key facts
+- Free to use. No paid APIs, databases or billing.
+- No sign-up. Profile is saved in the browser; private link moves it between devices.
+- Resume is read once and never stored.
+- Match score is out of 100: role 40, skills 30, location 20, experience 10.
+- A startup is only marked as hiring when a verified job board or its own careers page says so. Funding news alone never becomes an opening.
+- Country means headquarters, with evidence and confidence shown. Unknown values stay unknown.
+- Funding shows amount, round, announcement date, source URL, confirmation status and whether a second outlet agrees.
+- Defaults to Pune plus remote roles open to India. Other locations can be chosen.
+- Industry categories: AI and AI agents, generative AI, SaaS, developer tools, fintech, healthtech, edtech, cybersecurity, e-commerce, climate tech, robotics, enterprise software, data and analytics, other.
+
+## Primary pages
+- Home: /
+- Set up a profile: /onboarding
+- Daily shortlist: /dashboard
+- YC jobs: /yc-jobs
+- Open source: /open-source
+- Jobs: /jobs
+- Applications tracker: /applications
+- About: /about
+- Contact: /contact
+- Privacy: /privacy
+- Terms: /terms
+- Full FAQ: /#faq
+
+## Common questions
+Q: Do I need an account?
+A: No. Your profile lives in a secure cookie on this device. A private link opens the same profile on another device.
+
+Q: Does the app keep my resume?
+A: No. The PDF is read once to detect skills and likely roles, which you can edit before saving. The file itself is never stored.
+
+Q: Is it really free?
+A: Yes. Every source used is free or public. There are no paid APIs, databases or billing.
+
+Q: How fresh is the data?
+A: The search button reuses results from the last ten minutes. Funding feeds carry the latest articles, and running the search daily builds up a 30 to 90 day history.
+
+Q: Are all the openings real?
+A: Only verified ones are labelled as open. Verification comes from a job board or a JobPosting on the company's own careers page. Otherwise you see "No verified opening found".
+
+Q: How does the match score work?
+A: 40 points for role, 30 for skills, 20 for location and 10 for experience. Each part is broken out under "Why" on every card.
+
+Q: Is this only for jobs in India?
+A: Pune and remote roles open to India are the defaults, but other locations can be chosen. Sources include US startups and fully remote positions.
+
+## Contact
+- Email: sakshig1606@gmail.com
+- GitHub: https://github.com/SakshiGaikwad05/startup-finder
+- Author: https://www.sakshii.tech

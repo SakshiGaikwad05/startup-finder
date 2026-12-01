@@ -14,8 +14,7 @@ export default function AboutPage() {
     <InfoPage title="About" subtitle="Find startups that are hiring people like you, with the reason for every match.">
       <Section title="What it does">
         <p>
-          Daily Startup Finder looks for recently funded startups and their open jobs, then scores every job against your profile:
-          role, skills, location and experience. You see which jobs fit, why, and where to apply.
+          We find recently funded startups and their open jobs, then score each job on role, skills, location and experience.
         </p>
       </Section>
 
@@ -35,8 +34,7 @@ export default function AboutPage() {
           <li>Company websites and careers pages, and the Himalayas remote-jobs board.</li>
         </Bullets>
         <p>
-          The app reads public pages only, respects robots.txt and waits between requests to the same site. It never invents
-          jobs, funding or contact details.
+          Public pages only, robots.txt respected, requests spaced out. Nothing is invented.
         </p>
       </Section>
 

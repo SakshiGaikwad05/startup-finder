@@ -211,7 +211,7 @@ function Onboarding() {
         <div className="mb-8">
           <h1 className="text-balance text-[28px] font-bold leading-tight text-gray-900 sm:text-4xl">Find startups that are hiring people like you</h1>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-gray-600">
-            Tell us your skills once. We match you with jobs at Y Combinator and recently funded startups, and show you why each one fits.
+            Add your skills once. We match you to jobs at funded startups and show why each fits.
           </p>
           {params.get("link") === "invalid" && (
             <p className="mt-4 flex items-start gap-2 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
@@ -251,7 +251,7 @@ function Onboarding() {
                   <Icon name={upload.state === "reading" ? "spinner" : "upload"} className="h-5 w-5" />
                 </span>
                 <span className="text-[15px] font-semibold text-gray-900">{upload.state === "reading" ? "Reading your resume…" : "Upload your resume"}</span>
-                <span className="text-xs text-gray-500">PDF only. We read it once to fill in your skills. The file isn&apos;t saved.</span>
+                <span className="text-xs text-gray-500">PDF only. Read once, never stored.</span>
               </button>
               {upload.msg && (
                 <p
@@ -270,7 +270,7 @@ function Onboarding() {
               <label htmlFor="skills-input" className="block text-base font-semibold text-gray-900">
                 Your skills
               </label>
-              <p className="mb-3 mt-0.5 text-sm text-gray-600">Languages, frameworks and tools you&apos;ve used, even in college projects.</p>
+              <p className="mb-3 mt-0.5 text-sm text-gray-600">Languages, frameworks and tools you&apos;ve used.</p>
               <ChipInput id="skills-input" values={skills} onChange={setSkills} suggestions={ALL_SKILLS} placeholder="e.g. Python, React, SQL" />
             </div>
           </div>
@@ -280,7 +280,7 @@ function Onboarding() {
           <div className="space-y-7">
             <div>
               <h2 className="text-base font-semibold text-gray-900">Which roles are you looking for?</h2>
-              <p className="mb-3 mt-0.5 text-sm text-gray-600">Pick all that fit. You can add your own too.</p>
+              <p className="mb-3 mt-0.5 text-sm text-gray-600">Pick all that fit, or add your own.</p>
               <div className="flex flex-wrap gap-2">
                 {[...new Set([...ALL_ROLES, ...roles])].map((r) => (
                   <Pill key={r} label={r} on={roles.includes(r)} onClick={() => setRoles(toggle(roles, r))} />
@@ -294,7 +294,7 @@ function Onboarding() {
               <label className="block text-base font-semibold text-gray-900" htmlFor="years">
                 Work experience in tech
               </label>
-              <p className="mb-3 mt-0.5 text-sm text-gray-600">Internships count. Choose 0 if you&apos;re a student or fresher. We use this to flag jobs that are too senior.</p>
+              <p className="mb-3 mt-0.5 text-sm text-gray-600">Internships count. Pick 0 if you&apos;re a fresher.</p>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="inline-flex items-center rounded-xl border border-gray-300 bg-white">
                   <button type="button" onClick={() => setYearsNum(yearsNum - 0.5)} disabled={yearsNum <= 0} className="p-2.5 text-gray-600 hover:text-gray-900 disabled:opacity-30" aria-label="Less experience">
@@ -325,7 +325,7 @@ function Onboarding() {
           <div className="space-y-7">
             <div>
               <h2 className="text-base font-semibold text-gray-900">Where do you want to work?</h2>
-              <p className="mb-3 mt-0.5 text-sm text-gray-600">&ldquo;Remote - India&rdquo; means remote jobs that are open to people in India.</p>
+              <p className="mb-3 mt-0.5 text-sm text-gray-600">Remote jobs open to people in India.</p>
               <div className="flex flex-wrap gap-2">
                 {LOCATION_OPTIONS.filter((l) => l !== "Other").map((l) => (
                   <Pill key={l} label={l} on={locations.includes(l)} onClick={() => setLocations(toggle(locations, l))} />

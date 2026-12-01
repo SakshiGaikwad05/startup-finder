@@ -30,6 +30,32 @@ const SCORE_TONE = {
 
 const btn = "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors";
 
+/** Match score as a small progress ring — faster to scan than a number alone. */
+function ScoreRing({ value, tone }: { value: number; tone: string }) {
+  const r = 20;
+  const circumference = 2 * Math.PI * r;
+  const pct = Math.min(100, Math.max(0, value));
+  return (
+    <div className={`relative h-14 w-14 shrink-0 ${tone}`} title="Your best job match at this startup">
+      <svg viewBox="0 0 48 48" className="h-full w-full -rotate-90">
+        <circle cx="24" cy="24" r={r} fill="none" stroke="currentColor" strokeWidth="3" className="text-gray-200" />
+        <circle
+          cx="24"
+          cy="24"
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - pct / 100)}
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center font-display text-[13px] font-bold tabular-nums">{value}%</span>
+    </div>
+  );
+}
+
 export function StartupCard({ s, onChanged }: { s: StartupView; onChanged: () => void }) {
   const [showOthers, setShowOthers] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -61,7 +87,8 @@ export function StartupCard({ s, onChanged }: { s: StartupView; onChanged: () =>
   const toggleShowAgain = () => act(`/api/startups/${s.id}`, { method: "PATCH", ...jsonBody({ show_again: !s.show_again }) });
 
   return (
-    <article className="rounded-2xl border border-gray-200 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.03)]">
+    <article className="surface-card surface-card-hover relative overflow-hidden">
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-200 to-transparent" />
       <div className="p-4 sm:p-5">
         <div className="flex items-start gap-3.5">
           <Avatar name={s.name} />
@@ -92,9 +119,9 @@ export function StartupCard({ s, onChanged }: { s: StartupView; onChanged: () =>
             </p>
           </div>
           {relevant.length > 0 && (
-            <div className="shrink-0 text-right" title="Your best job match at this startup">
-              <div className={`font-display text-2xl font-bold leading-none tabular-nums ${SCORE_TONE[s.relevance]}`}>{s.best_match}%</div>
-              <div className="mt-1 text-xs text-gray-500">{MATCH_LABEL[s.relevance]}</div>
+            <div className="shrink-0 text-center">
+              <ScoreRing value={s.best_match} tone={SCORE_TONE[s.relevance]} />
+              <div className="mt-1 text-[10px] font-semibold text-gray-500">{MATCH_LABEL[s.relevance]}</div>
             </div>
           )}
         </div>
@@ -167,7 +194,7 @@ export function StartupCard({ s, onChanged }: { s: StartupView; onChanged: () =>
 
       {s.jobs.length === 0 && (
         <div className="border-t border-gray-100 px-4 py-3 text-[13px] text-gray-600 sm:px-5">
-          No verified opening found. Funding doesn&apos;t always mean they&apos;re hiring, so check by hand:{" "}
+          No verified opening. Check manually:{" "}
           {s.careers_url ? (
             <a href={s.careers_url} target="_blank" rel="noreferrer" className="font-medium text-brand-700 underline">
               careers page
@@ -191,7 +218,7 @@ export function StartupCard({ s, onChanged }: { s: StartupView; onChanged: () =>
         <div className="border-t border-gray-100 px-4 sm:px-5">
           {first.length > 0 ? (
             <>
-              <h4 className="pt-3.5 text-[13px] font-semibold text-gray-500">Jobs that fit you</h4>
+              <h4 className="pt-3.5 text-[13px] font-semibold text-gray-500">Matching jobs</h4>
               <div className="divide-y divide-gray-100">
                 {first.map((j) => (
                   <JobCard key={j.id} job={j} application={appFor(j.id)} onChanged={onChanged} showScore={false} funding={s} />
@@ -199,7 +226,7 @@ export function StartupCard({ s, onChanged }: { s: StartupView; onChanged: () =>
               </div>
             </>
           ) : (
-            <p className="pt-3.5 text-sm text-gray-500">None of their open jobs fit your profile right now.</p>
+            <p className="pt-3.5 text-sm text-gray-500">No jobs match your profile.</p>
           )}
           {showOthers && (
             <div className="divide-y divide-gray-100 border-t border-gray-100">
@@ -225,11 +252,11 @@ export function StartupCard({ s, onChanged }: { s: StartupView; onChanged: () =>
 
       {s.emails.length > 0 ? (
         <div className="border-t border-gray-100 px-4 py-3.5 sm:px-5">
-          <h4 className="mb-2 text-[13px] font-semibold text-gray-500">Public contact (from their own website)</h4>
+          <h4 className="mb-2 text-[13px] font-semibold text-gray-500">Public contact</h4>
           <Emails emails={s.emails} limit={2} />
         </div>
       ) : (
-        <p className="border-t border-gray-100 px-4 py-2.5 text-xs text-gray-500 sm:px-5">Public contact email: not publicly available</p>
+        <p className="border-t border-gray-100 px-4 py-2.5 text-xs text-gray-500 sm:px-5">No public email found</p>
       )}
 
       <div className="flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-gray-100 bg-gray-50 px-4 py-3 sm:px-5">
