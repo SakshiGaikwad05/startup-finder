@@ -167,7 +167,7 @@ export const fundingSource: StartupSource = {
         });
       }
       ctx.log(
-        `Funding: ${feed.name} — ${items.length} articles, ${found} funding announcements${unconfirmed ? ` (${unconfirmed} planned/unconfirmed)` : ""}, ${websites} company websites found in articles.`
+        `Funding: ${feed.name}, ${items.length} articles, ${found} funding announcements${unconfirmed ? ` (${unconfirmed} planned/unconfirmed)` : ""}, ${websites} company websites found in articles.`
       );
     }
     return out;

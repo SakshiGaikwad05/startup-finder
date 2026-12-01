@@ -12,7 +12,7 @@ export default function TermsPage() {
     <InfoPage title="Terms" subtitle="Last updated October 2026">
       <Section title="The service">
         <p>
-          A free tool that matches public startup and job data to your profile. We&apos;re not an employer or recruiter — you apply
+          A free tool that matches public startup and job data to your profile. We&apos;re not an employer or recruiter. You apply
           directly on company sites.
         </p>
       </Section>

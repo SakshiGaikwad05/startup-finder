@@ -38,7 +38,7 @@ export function himalayasJob(j: HimalayasJob, now = new Date()): JobResult | nul
   if (places.length && !india) return null; // restricted to other countries
   const salary =
     j.minSalary || j.maxSalary
-      ? `${j.currency ?? ""} ${[j.minSalary, j.maxSalary].filter(Boolean).map((n) => n!.toLocaleString("en-US")).join("–")}`.trim()
+      ? `${j.currency ?? ""} ${[j.minSalary, j.maxSalary].filter(Boolean).map((n) => n!.toLocaleString("en-US")).join("-")}`.trim()
       : null;
   return {
     title: j.title,

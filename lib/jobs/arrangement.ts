@@ -24,8 +24,8 @@ export function workArrangement(location: string | null, remote: RemoteFlag, emp
 
 export const ROLE_TYPE_LABELS: Record<RoleType, string> = {
   internship: "Internship",
-  fresher: "Fresher (0–1 yr)",
-  junior: "Junior (2–3 yrs)",
+  fresher: "Fresher (0-1 yr)",
+  junior: "Junior (2-3 yrs)",
   experienced: "Experienced (4+ yrs)",
   unknown: "Not stated",
 };

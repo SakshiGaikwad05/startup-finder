@@ -265,7 +265,7 @@ export function Dashboard() {
   else if (running && startups?.length)
     banner = (
       <Banner tone="progress">
-        <b className="font-semibold">Finding new startups</b> — about 3 min. Results appear here as they arrive.
+        <b className="font-semibold">Finding new startups</b>. About 3 minutes. Results appear here as they arrive.
         {lastLog && <span className="mt-0.5 block truncate text-xs text-gray-500">{lastLog}</span>}
       </Banner>
     );
