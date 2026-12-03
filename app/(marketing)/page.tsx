@@ -73,6 +73,13 @@ const STEPS = [
   },
 ];
 
+const TRACE = [
+  { k: "Signal", v: "“Aeon Labs raises ₹25 Cr Series A”", d: "A named outlet publishes it. We keep the link, the date and whether it's confirmed or only reported." },
+  { k: "Company", v: "Bengaluru, India", d: "Headquarters is read from the company's own page, not guessed from where its investors sit." },
+  { k: "Opening", v: "Full Stack Engineer · Greenhouse", d: "Counted only because their job board says it's open. A funding headline never becomes a fake job." },
+  { k: "Match", v: "94 / 100 for you", d: "40 role, 30 skills, 20 location, 10 experience. Every point is shown." },
+];
+
 const FAQS = [
   {
     q: "Do I need an account?",
@@ -203,25 +210,20 @@ export default function LandingPage() {
   return (
     <>
       <section className="relative overflow-hidden pb-20 pt-14 sm:pt-20 lg:pb-28">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -left-40 -top-52 h-[460px] w-[460px] rounded-full bg-brand-300/25 blur-[110px] dark:bg-brand-500/15" />
-          <div className="absolute -right-52 top-10 h-[520px] w-[520px] rounded-full bg-sky-200/45 blur-[120px] dark:bg-brand-500/10" />
-        </div>
-
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
+          <div className="max-w-3xl">
             <h1 className="display-landing reveal-up reveal-delay-1">
               {"Find startups hiring for".split(" ").map((w, i) => (
                 <span key={w + i} className="word-in" style={{ "--i": i } as React.CSSProperties}>
                   {w}&nbsp;
                 </span>
               ))}
-              <span className="word-in gradient-text" style={{ "--i": 4 } as React.CSSProperties}>people like you.</span>
+              <span className="word-in text-brand-600" style={{ "--i": 4 } as React.CSSProperties}>people like you.</span>
             </h1>
-            <p className="landing-lede reveal-up reveal-delay-2 mx-auto mt-5 max-w-2xl">
+            <p className="landing-lede reveal-up reveal-delay-2 mt-5 max-w-2xl">
               Add your skills once. Every day we scan funding news and public job boards, then hand you a shortlist of startups that are actually hiring. Every match comes with its reasons.
             </p>
-            <div className="reveal-up reveal-delay-3 mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div className="reveal-up reveal-delay-3 mt-7 flex flex-wrap items-center gap-3">
               <Link href="/onboarding" className={primaryCta}>
                 Find my matches for free <Icon name="arrow-right" className="h-4 w-4" />
               </Link>
@@ -229,7 +231,7 @@ export default function LandingPage() {
                 See how it works
               </Link>
             </div>
-            <ul className="reveal-up reveal-delay-4 mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-gray-500">
+            <ul className="reveal-up reveal-delay-4 mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-gray-500">
               {["No sign-up", "Resume read once, never stored", "Free to use"].map((t) => (
                 <li key={t} className="inline-flex items-center gap-1.5"><Icon name="check" className="h-3.5 w-3.5 text-emerald-600" strokeWidth={2.5} /> {t}</li>
               ))}
@@ -290,6 +292,24 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
+      <section aria-labelledby="trace-title" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 sm:pb-28">
+        <Reveal>
+          <span className="eyebrow">One startup, traced end to end</span>
+          <h2 id="trace-title" className="display-section mt-3 max-w-2xl">A headline becomes a funded company, then a real opening, then a score.</h2>
+        </Reveal>
+        <ol className="trace mt-10 grid gap-8 md:grid-cols-4 md:gap-6">
+          {TRACE.map((t, i) => (
+            <li key={t.k} className="trace-step relative">
+              <Reveal delay={i * 110}>
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gray-500">{t.k}</p>
+                <p className="mt-2 font-display text-lg font-bold leading-snug tracking-tight text-gray-900">{t.v}</p>
+                <p className="mt-1.5 text-[13px] leading-6 text-gray-600">{t.d}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20 sm:px-6 sm:pb-28">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
@@ -305,10 +325,8 @@ export default function LandingPage() {
           {FEATURES.map((f, i) => (
             <Reveal key={f.title} className={f.span} delay={(i % 3) * 80}>
               <SpotlightCard className="surface-card surface-card-hover h-full rounded-[20px] p-5 sm:p-6">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100 dark:bg-brand-100">
-                  <Icon name={f.icon} className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 font-display text-[17px] font-bold tracking-tight text-gray-900">{f.title}</h3>
+                <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-brand-600">{String(i + 1).padStart(2, "0")} / {f.kind}</span>
+                <h3 className="mt-3 font-display text-[17px] font-bold tracking-tight text-gray-900">{f.title}</h3>
                 <p className="mt-1.5 max-w-md text-[13px] leading-6 text-gray-600">{f.body}</p>
                 <FeatureVisual kind={f.kind} />
               </SpotlightCard>
@@ -367,19 +385,17 @@ export default function LandingPage() {
 
       <section className="px-4 pb-20 sm:pb-28">
         <Reveal>
-          <div className="moving-border relative mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-gray-200/70 dark:border-white/10">
-            <div className="relative overflow-hidden rounded-[27px] bg-white px-6 py-16 text-center dark:bg-[#1a1917] sm:py-20">
-              <span aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-200/40 blur-[90px] dark:bg-brand-500/15" />
-              <span aria-hidden="true" className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-sky-200/40 blur-[100px] dark:bg-brand-500/10" />
-              <span className="eyebrow justify-center">Ready when you are</span>
-              <h2 className="display-section relative mt-4 text-3xl sm:text-4xl">Your next startup is already hiring.</h2>
-              <p className="relative mx-auto mt-3 max-w-lg text-[15px] leading-7 text-gray-600">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-brand-600">
+            <div className="relative overflow-hidden px-6 py-16 text-center sm:py-24">
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-white/70">Ready when you are</span>
+              <h2 className="display-section relative mt-4 text-3xl !text-white sm:text-4xl">Your next startup is already hiring.</h2>
+              <p className="relative mx-auto mt-3 max-w-lg text-[15px] leading-7 text-white/80">
                 Set up your profile in about a minute. We&apos;ll do the scanning and show you why every match fits.
               </p>
-              <Link href="/onboarding" className={`${primaryCta} relative mt-7`}>
+              <Link href="/onboarding" className="relative mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-700 shadow-lg transition-transform hover:-translate-y-0.5">
                 Find my matches for free <Icon name="arrow-right" className="h-4 w-4" />
               </Link>
-              <p className="relative mt-4 text-xs text-gray-500">No sign-up. No card. We read your resume once and don&apos;t store it.</p>
+              <p className="relative mt-4 text-xs text-white/70">No sign-up. No card. We read your resume once and don&apos;t store it.</p>
             </div>
           </div>
         </Reveal>

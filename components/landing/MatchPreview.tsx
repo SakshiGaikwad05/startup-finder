@@ -36,8 +36,8 @@ export function MatchPreview() {
           <p className="mt-1 text-xs text-gray-500">3 new matches today · sorted by fit</p>
 
           <ul className="mt-4 max-w-3xl space-y-2.5 lg:mt-6 lg:space-y-3">
-            {MATCHES.map((m) => (
-              <li key={m.name} className="flex items-center gap-3 rounded-xl border border-gray-200/90 bg-white p-3 shadow-sm lg:gap-4 lg:p-4 dark:border-white/10 dark:bg-white/[0.03]">
+            {MATCHES.map((m, mi) => (
+              <li key={m.name} style={{ animationDelay: `${300 + mi * 140}ms` }} className="reveal-up flex items-center gap-3 rounded-xl border border-gray-200/90 bg-white p-3 shadow-sm lg:gap-4 lg:p-4 dark:border-white/10 dark:bg-white/[0.03]">
                 <Avatar name={m.name} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -66,14 +66,14 @@ export function MatchPreview() {
           <p className="text-[11px] font-semibold text-gray-900">Why this match</p>
           <p className="mt-0.5 text-[10px] leading-snug text-gray-500">Aeon Labs · 94 / 100</p>
           <dl className="mt-4 space-y-3">
-            {BREAKDOWN.map((b) => (
+            {BREAKDOWN.map((b, bi) => (
               <div key={b.label}>
                 <div className="flex items-center justify-between text-[10px]">
                   <dt className="text-gray-600">{b.label}</dt>
                   <dd className="font-semibold tabular-nums text-gray-900">{b.value}</dd>
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10">
-                  <div className={`h-full rounded-full ${b.tone}`} style={{ width: `${b.pct}%` }} />
+                  <div className={`bar-grow h-full rounded-full ${b.tone}`} style={{ width: `${b.pct}%`, "--i": bi } as React.CSSProperties} />
                 </div>
               </div>
             ))}

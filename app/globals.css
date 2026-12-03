@@ -629,6 +629,30 @@ html.dark .grain::after { opacity: 0.06; mix-blend-mode: screen; }
   .word-in { animation: none; opacity: 1; filter: none; transform: none; }
 }
 
+/* Trace: a ruled line runs through the four stages of one startup, ticked at each step. */
+@media (min-width: 768px) {
+  .trace-step { border-top: 1px solid var(--hairline-strong); padding-top: 1.25rem; }
+  .trace-step::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--color-brand-600);
+  }
+}
+
+/* Preview: score bars fill in when the page loads, so the product visibly "does" something. */
+.bar-grow {
+  transform-origin: left;
+  animation: bar-grow 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(500ms + var(--i, 0) * 110ms);
+}
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .bar-grow { animation: none; } }
+
 @media (forced-colors: active) {
   .gradient-text {
     background: none;
