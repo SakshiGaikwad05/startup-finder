@@ -211,7 +211,7 @@ export default function LandingPage() {
     <>
       <section className="relative overflow-hidden pb-20 pt-14 sm:pt-20 lg:pb-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="max-w-3xl">
+          <div className="mx-auto max-w-5xl text-center">
             <h1 className="display-landing reveal-up reveal-delay-1">
               {"Find startups hiring for".split(" ").map((w, i) => (
                 <span key={w + i} className="word-in" style={{ "--i": i } as React.CSSProperties}>
@@ -220,10 +220,10 @@ export default function LandingPage() {
               ))}
               <span className="word-in text-brand-600" style={{ "--i": 4 } as React.CSSProperties}>people like you.</span>
             </h1>
-            <p className="landing-lede reveal-up reveal-delay-2 mt-5 max-w-2xl">
+            <p className="landing-lede reveal-up reveal-delay-2 mx-auto mt-5 max-w-4xl">
               Add your skills once. Every day we scan funding news and public job boards, then hand you a shortlist of startups that are actually hiring. Every match comes with its reasons.
             </p>
-            <div className="reveal-up reveal-delay-3 mt-7 flex flex-wrap items-center gap-3">
+            <div className="reveal-up reveal-delay-3 mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link href="/onboarding" className={primaryCta}>
                 Find my matches for free <Icon name="arrow-right" className="h-4 w-4" />
               </Link>
@@ -231,7 +231,7 @@ export default function LandingPage() {
                 See how it works
               </Link>
             </div>
-            <ul className="reveal-up reveal-delay-4 mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-gray-500">
+            <ul className="reveal-up reveal-delay-4 mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-gray-500">
               {["No sign-up", "Resume read once, never stored", "Free to use"].map((t) => (
                 <li key={t} className="inline-flex items-center gap-1.5"><Icon name="check" className="h-3.5 w-3.5 text-emerald-600" strokeWidth={2.5} /> {t}</li>
               ))}
