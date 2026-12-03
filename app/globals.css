@@ -636,7 +636,8 @@ html.dark .grain::after { opacity: 0.06; mix-blend-mode: screen; }
     content: "";
     position: absolute;
     top: -4px;
-    left: 0;
+    left: 50%;
+    margin-left: -3.5px;
     width: 7px;
     height: 7px;
     border-radius: 9999px;

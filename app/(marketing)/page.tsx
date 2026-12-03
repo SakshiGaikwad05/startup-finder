@@ -293,13 +293,13 @@ export default function LandingPage() {
       </section>
 
       <section aria-labelledby="trace-title" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 sm:pb-28">
-        <Reveal>
-          <span className="eyebrow">One startup, traced end to end</span>
-          <h2 id="trace-title" className="display-section mt-3 max-w-2xl">A headline becomes a funded company, then a real opening, then a score.</h2>
+        <Reveal className="text-center">
+          <span className="eyebrow justify-center">One startup, traced end to end</span>
+          <h2 id="trace-title" className="display-section mx-auto mt-3 max-w-2xl">A headline becomes a funded company, then a real opening, then a score.</h2>
         </Reveal>
         <ol className="trace mt-10 grid gap-8 md:grid-cols-4 md:gap-6">
           {TRACE.map((t, i) => (
-            <li key={t.k} className="trace-step relative">
+            <li key={t.k} className="trace-step relative text-center">
               <Reveal delay={i * 110}>
                 <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-gray-500">{t.k}</p>
                 <p className="mt-2 font-display text-lg font-bold leading-snug tracking-tight text-gray-900">{t.v}</p>
