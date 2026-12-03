@@ -115,7 +115,7 @@ const faqSchema = {
 };
 
 const primaryCta =
-  "btn-shine inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lg active:translate-y-0";
+  "btn-shine btn-premium inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lg active:translate-y-0";
 const secondaryCta =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-800 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md";
 
@@ -204,17 +204,26 @@ export default function LandingPage() {
     <>
       <section className="relative overflow-hidden pb-20 pt-14 sm:pt-20 lg:pb-28">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="hero-grid" />
+          {[12, 27, 41, 58, 73, 88].map((left, i) => (
+            <span key={left} className="hero-beam" style={{ left: `${left}%`, animationDelay: `${i * 1.3}s`, animationDuration: `${6 + (i % 3)}s` }} />
+          ))}
           <div className="absolute -left-40 -top-52 h-[460px] w-[460px] rounded-full bg-brand-300/25 blur-[110px] dark:bg-brand-500/15" />
           <div className="absolute -right-52 top-10 h-[520px] w-[520px] rounded-full bg-sky-200/45 blur-[120px] dark:bg-brand-500/10" />
         </div>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="reveal-up inline-flex items-center justify-center gap-2 rounded-full border border-brand-200 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-brand-700 shadow-sm backdrop-blur dark:border-brand-200 dark:bg-white/5">
+            <span className="reveal-up inline-flex items-center justify-center gap-2 badge-ring rounded-full border border-brand-200/60 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-brand-700 shadow-sm backdrop-blur dark:border-brand-200 dark:bg-white/5">
               <span className="signal-dot" aria-hidden="true" /> Built for startup hiring in India
             </span>
             <h1 className="display-landing reveal-up reveal-delay-1 mt-5">
-              Find startups hiring for <span className="gradient-text">people like you.</span>
+              {"Find startups hiring for".split(" ").map((w, i) => (
+                <span key={w + i} className="word-in" style={{ "--i": i } as React.CSSProperties}>
+                  {w}&nbsp;
+                </span>
+              ))}
+              <span className="word-in gradient-text" style={{ "--i": 4 } as React.CSSProperties}>people like you.</span>
             </h1>
             <p className="landing-lede reveal-up reveal-delay-2 mx-auto mt-5 max-w-2xl">
               Add your skills once. Every day we scan funding news and public job boards, then hand you a shortlist of startups that are actually hiring. Every match comes with its reasons.
@@ -265,7 +274,7 @@ export default function LandingPage() {
               { n: "100%", l: "matches explained" },
             ].map((s) => (
               <div key={s.l}>
-                <dt className="font-display text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">{s.n}</dt>
+                <dt className="stat-number text-3xl sm:text-4xl">{s.n}</dt>
                 <dd className="mt-0.5 text-[11px] text-gray-500">{s.l}</dd>
               </div>
             ))}
@@ -368,9 +377,8 @@ export default function LandingPage() {
 
       <section className="px-4 pb-20 sm:pb-28">
         <Reveal>
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] p-px">
-            <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-brand-300 via-brand-600 to-brand-300" />
-            <div className="relative overflow-hidden rounded-[27px] bg-white px-6 py-14 text-center dark:bg-[#1a1917] sm:py-20">
+          <div className="moving-border relative mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-gray-200/70 dark:border-white/10">
+            <div className="relative overflow-hidden rounded-[27px] bg-white px-6 py-16 text-center dark:bg-[#1a1917] sm:py-20">
               <span aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-200/40 blur-[90px] dark:bg-brand-500/15" />
               <span aria-hidden="true" className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-sky-200/40 blur-[100px] dark:bg-brand-500/10" />
               <span className="eyebrow justify-center">Ready when you are</span>

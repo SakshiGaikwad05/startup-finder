@@ -102,6 +102,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <noscript>
         <style>{`.reveal{opacity:1 !important;transform:none !important}`}</style>
       </noscript>
+      <div className="grain" />
       <MarketingNav />
       <main id="main">{children}</main>
       <Footer hasTabBar={false} />

@@ -544,6 +544,163 @@ html.dark .spot-light {
   html { scroll-behavior: auto; }
 }
 
+/* ---------------------------------------------------------------------------------------------
+   Premium polish layer (Aceternity-style): grid + beams hero, blur-in headline, glow-border cards,
+   rotating conic border on the closing CTA, film grain. Transform/opacity only; all of it is
+   switched off for reduced-motion users.
+   --------------------------------------------------------------------------------------------- */
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Line grid that fades out toward the edges, behind the hero. */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, rgb(25 26 29 / 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(25 26 29 / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 20%, transparent 75%);
+}
+html.dark .hero-grid {
+  background-image: linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+}
+
+/* Slow light beams drifting down the grid. */
+.hero-beam {
+  position: absolute;
+  top: -20%;
+  width: 1px;
+  height: 38%;
+  background: linear-gradient(to bottom, transparent, var(--color-brand-500), transparent);
+  opacity: 0;
+  animation: beam-fall 7s linear infinite;
+  will-change: transform;
+}
+@keyframes beam-fall {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 0.7; }
+  80% { opacity: 0.5; }
+  100% { transform: translateY(300%); opacity: 0; }
+}
+
+/* Headline words blur in one by one. */
+.word-in {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(10px);
+  animation: word-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+@keyframes word-in {
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+
+/* Eyebrow badge with a hairline gradient ring. */
+.badge-ring {
+  position: relative;
+  isolation: isolate;
+}
+.badge-ring::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, var(--color-brand-300), transparent 40%, var(--color-brand-400) 100%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+}
+
+/* Cards: a gradient ring that lights up around the cursor. */
+.spot-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--color-brand-400), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+}
+.spot-card:hover::before { opacity: 0.9; }
+
+/* Moving border: a conic gradient sweeps around the edge of a card. */
+.moving-border {
+  position: relative;
+  isolation: isolate;
+}
+.moving-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--border-angle), transparent 0 55%, var(--color-brand-400) 78%, #7dd3fc 90%, transparent 100%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  animation: border-spin 6s linear infinite;
+}
+@keyframes border-spin {
+  to { --border-angle: 360deg; }
+}
+
+/* Large stat numbers with a soft gradient. */
+.stat-number {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  background-image: linear-gradient(180deg, var(--color-gray-900), var(--color-gray-500));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Hairline section divider that fades at both ends. */
+.hairline-fade {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hairline-strong), transparent);
+}
+
+/* Film grain: removes gradient banding and gives the canvas a printed, expensive feel. */
+.grain::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+html.dark .grain::after { opacity: 0.06; mix-blend-mode: screen; }
+
+/* Primary buttons: layered depth with an inner highlight. */
+.btn-premium {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(18 18 16 / 0.2), 0 10px 28px -10px rgb(34 93 220 / 0.55);
+}
+.btn-premium:hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 4px rgb(18 18 16 / 0.2), 0 16px 34px -10px rgb(34 93 220 / 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-beam, .moving-border::before { animation: none; }
+  .hero-beam { display: none; }
+  .word-in { animation: none; opacity: 1; filter: none; transform: none; }
+}
+
 @media (forced-colors: active) {
   .gradient-text {
     background: none;
