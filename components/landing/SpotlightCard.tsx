@@ -17,7 +17,6 @@ export function SpotlightCard({ children, className = "", tone = "brand" }: { ch
 
   return (
     <div ref={ref} onMouseMove={move} className={`spot-card ${className}`} data-tone={tone}>
-      <span aria-hidden="true" className="spot-grid" />
       <span aria-hidden="true" className="spot-light" />
       <div className="relative z-10">{children}</div>
     </div>

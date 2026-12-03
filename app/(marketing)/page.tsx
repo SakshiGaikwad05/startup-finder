@@ -204,20 +204,13 @@ export default function LandingPage() {
     <>
       <section className="relative overflow-hidden pb-20 pt-14 sm:pt-20 lg:pb-28">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="hero-grid" />
-          {[12, 27, 41, 58, 73, 88].map((left, i) => (
-            <span key={left} className="hero-beam" style={{ left: `${left}%`, animationDelay: `${i * 1.3}s`, animationDuration: `${6 + (i % 3)}s` }} />
-          ))}
           <div className="absolute -left-40 -top-52 h-[460px] w-[460px] rounded-full bg-brand-300/25 blur-[110px] dark:bg-brand-500/15" />
           <div className="absolute -right-52 top-10 h-[520px] w-[520px] rounded-full bg-sky-200/45 blur-[120px] dark:bg-brand-500/10" />
         </div>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="reveal-up inline-flex items-center justify-center gap-2 badge-ring rounded-full border border-brand-200/60 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-brand-700 shadow-sm backdrop-blur dark:border-brand-200 dark:bg-white/5">
-              <span className="signal-dot" aria-hidden="true" /> Built for startup hiring in India
-            </span>
-            <h1 className="display-landing reveal-up reveal-delay-1 mt-5">
+            <h1 className="display-landing reveal-up reveal-delay-1">
               {"Find startups hiring for".split(" ").map((w, i) => (
                 <span key={w + i} className="word-in" style={{ "--i": i } as React.CSSProperties}>
                   {w}&nbsp;
@@ -247,9 +240,6 @@ export default function LandingPage() {
             <SpotlightCard className="rounded-[20px] border border-gray-200/80 bg-white/60 p-2 shadow-[0_24px_70px_-40px_rgba(18,18,16,0.35)] sm:rounded-[26px] sm:p-3 lg:p-4 dark:border-white/10 dark:bg-white/[0.04]">
               <MatchPreview />
             </SpotlightCard>
-            <div className="absolute -bottom-4 -left-2 hidden items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-[11px] font-semibold text-gray-700 shadow-lg sm:flex lg:-left-6 dark:border-white/10 dark:bg-[#1a1917]">
-              <Icon name="refresh" className="h-3.5 w-3.5 text-brand-600" /> Updated today
-            </div>
           </div>
         </div>
       </section>
