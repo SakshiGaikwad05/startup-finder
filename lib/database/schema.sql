@@ -108,6 +108,24 @@ CREATE TABLE IF NOT EXISTS jobs (
 );
 CREATE INDEX IF NOT EXISTS jobs_startup_idx ON jobs (startup_id);
 
+
+-- Public hiring posts from Reddit and X, separate from verified startup jobs.
+CREATE TABLE IF NOT EXISTS social_jobs (
+  id SERIAL PRIMARY KEY,
+  source TEXT NOT NULL CHECK (source IN ('reddit', 'x')),
+  external_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  author TEXT,
+  url TEXT NOT NULL,
+  posted_at TIMESTAMPTZ,
+  fetched_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  UNIQUE (source, external_id)
+);
+CREATE INDEX IF NOT EXISTS social_jobs_posted_idx ON social_jobs (posted_at DESC);
+CREATE INDEX IF NOT EXISTS social_jobs_active_idx ON social_jobs (is_active, fetched_at DESC);
+
 CREATE TABLE IF NOT EXISTS applications (
   id               SERIAL PRIMARY KEY,
   startup_id       INT NOT NULL REFERENCES startups(id) ON DELETE CASCADE,
