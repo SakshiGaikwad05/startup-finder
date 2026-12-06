@@ -28,6 +28,11 @@ export const settings = {
   phMaxResolves: 40,
   /** Himalayas: pages of 20 newest remote jobs open to India read per run */
   himalayasPages: 10,
+  /** Reddit: subreddits read per run and newest posts per subreddit (public JSON, no key) */
+  redditSubreddits: ["hiring", "jobbit", "forhire", "developersIndia", "RemoteJobs", "startups"],
+  redditPostsPerSub: 50,
+  /** X: searches per run (needs X_AUTH_TOKEN + X_CT0 cookies) */
+  xSearches: 3,
   /** Max company websites checked for a careers page per run */
   maxCareersChecks: 25,
   /** Open source: YC pages read per run to find GitHub accounts, GitHub searches per run, accounts per search */

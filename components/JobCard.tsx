@@ -213,6 +213,8 @@ export const SOURCE_NAMES: Record<string, string> = {
   yc: "Y Combinator",
   remotive: "Remotive",
   himalayas: "Himalayas",
+  reddit: "Reddit",
+  x: "X (Twitter)",
   funding_rss: "funding news",
   company_careers: "company careers page",
   search: "web search",
