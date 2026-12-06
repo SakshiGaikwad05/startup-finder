@@ -53,6 +53,8 @@ export function Dashboard() {
   const [showFilters, setShowFilters] = useState(false); // phones: filters open in a bottom sheet
   const poll = useRef<ReturnType<typeof setInterval> | null>(null);
   const filtersReady = useRef(false);
+  const filtersBtnRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
     const { ok, status, data, error } = await api("/api/startups");
@@ -115,16 +117,38 @@ export function Dashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load, watchRun]);
 
-  // Bottom sheet: lock page scroll behind it and close on Escape.
+  // Bottom sheet: lock page scroll behind it, keep focus inside, close on Escape, give focus back.
   useEffect(() => {
     if (!showFilters) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowFilters(false);
+    const panel = sheetRef.current;
+    panel?.querySelector<HTMLElement>("button, [href], input, select, textarea")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowFilters(false);
+        return;
+      }
+      if (e.key !== "Tab" || !panel) return;
+      const items = panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      filtersBtnRef.current?.focus();
     };
   }, [showFilters]);
 
@@ -386,6 +410,7 @@ export function Dashboard() {
                 />
               </label>
               <button
+                ref={filtersBtnRef}
                 onClick={() => setShowFilters(true)}
                 className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-gray-300 bg-white px-3.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 lg:hidden"
                 aria-haspopup="dialog"
@@ -503,7 +528,7 @@ export function Dashboard() {
       {showFilters && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-labelledby="filters-title">
           <button className="absolute inset-0 bg-black/40" aria-label="Close filters" onClick={() => setShowFilters(false)} />
-          <div className="sheet-up absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-3xl bg-white shadow-2xl">
+          <div ref={sheetRef} className="sheet-up absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-3xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3.5">
               <h2 id="filters-title" className="text-lg font-semibold text-gray-900">
                 Filters

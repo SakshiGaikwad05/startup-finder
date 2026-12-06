@@ -16,7 +16,11 @@ const BREAKDOWN = [
 /** A faithful, non-interactive preview of the real shortlist UI, not an abstract fake dashboard. */
 export function MatchPreview() {
   return (
-    <div className="overflow-hidden rounded-[20px] border border-gray-200 bg-white shadow-[0_2px_6px_rgba(18,18,16,0.06),0_30px_60px_-30px_rgba(18,18,16,0.45)] dark:border-white/10 dark:bg-[#1a1917]">
+    <div
+      role="img"
+      aria-label="Example shortlist: three startups with match scores, plus the role, skills, location and experience breakdown behind the top match"
+      className="overflow-hidden rounded-[20px] border border-gray-200 bg-white shadow-[0_2px_6px_rgba(18,18,16,0.06),0_30px_60px_-30px_rgba(18,18,16,0.45)] dark:border-white/10 dark:bg-[#1a1917]"
+    >
       <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-3 lg:px-6 lg:py-4 dark:border-white/10">
         <span aria-hidden="true" className="flex gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-white/20" />
@@ -62,7 +66,7 @@ export function MatchPreview() {
           </ul>
         </div>
 
-        <aside className="hidden border-l border-gray-100 bg-gray-50/70 p-4 sm:block lg:p-6 dark:border-white/10 dark:bg-white/[0.02]">
+        <aside className="border-t border-gray-100 bg-gray-50/70 p-4 sm:border-l sm:border-t-0 lg:p-6 dark:border-white/10 dark:bg-white/[0.02]">
           <p className="text-[11px] font-semibold text-gray-900">Why this match</p>
           <p className="mt-0.5 text-[10px] leading-snug text-gray-500">Aeon Labs · 94 / 100</p>
           <dl className="mt-4 space-y-3">

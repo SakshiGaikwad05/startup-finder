@@ -32,7 +32,7 @@ function Tile({
       onClick={onClick}
       disabled={!clickable}
       title={clickable ? `${hint}. Click to show them` : hint}
-      className="group flex min-w-[118px] shrink-0 snap-start flex-col items-start gap-2 rounded-2xl border border-gray-200/80 bg-white p-3 text-left shadow-sm transition-all duration-200 enabled:hover:-translate-y-1 enabled:hover:border-brand-200 enabled:hover:shadow-md disabled:cursor-default sm:min-w-0"
+      className="group flex min-w-[118px] shrink-0 snap-start flex-col items-start gap-2 rounded-2xl border border-gray-200/80 bg-white p-3 text-left shadow-sm transition duration-200 enabled:hover:-translate-y-1 enabled:hover:border-brand-200 enabled:hover:shadow-md disabled:cursor-default sm:min-w-0"
     >
       <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600 transition-colors group-enabled:group-hover:bg-brand-100">
         <Icon name={icon} className="h-3.5 w-3.5" />

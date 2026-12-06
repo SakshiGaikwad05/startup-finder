@@ -259,7 +259,7 @@ export function StartupCard({ s, onChanged }: { s: StartupView; onChanged: () =>
         <p className="border-t border-gray-100 px-4 py-2.5 text-xs text-gray-500 sm:px-5">No public email found</p>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 rounded-b-2xl border-t border-gray-100 bg-gray-50 px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center gap-2 rounded-b-[18px] border-t border-gray-100 bg-gray-50 px-4 py-3 sm:px-5">
         {topJob && (
           <a href={topJob.apply_url ?? topJob.job_url} target="_blank" rel="noreferrer" className={`${btn} bg-brand-600 font-semibold text-white hover:bg-brand-700`}>
             Apply to best job

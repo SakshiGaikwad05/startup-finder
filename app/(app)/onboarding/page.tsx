@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SKILL_DICTIONARY } from "@/lib/matching/skills";
 import { ROLE_OPTIONS, STARTUP_TYPE_OPTIONS } from "@/lib/resume/parse";
@@ -30,6 +30,7 @@ function Pill({ label, on, onClick }: { label: string; on: boolean; onClick: () 
 
 function ChipInput({ id, values, onChange, suggestions, placeholder }: { id?: string; values: string[]; onChange: (v: string[]) => void; suggestions: string[]; placeholder: string }) {
   const [text, setText] = useState("");
+  const listId = useId();
   // Best first: exact match, then "starts with", then "contains" — so typing "SQL" + Enter adds SQL, not MySQL.
   const matches = useMemo(() => {
     const q = text.trim().toLowerCase();
@@ -75,14 +76,18 @@ function ChipInput({ id, values, onChange, suggestions, placeholder }: { id?: st
               add(matches[0] && text.trim().length > 1 ? matches[0] : text);
             }
           }}
+          role="combobox"
+          aria-expanded={matches.length > 0}
+          aria-controls={listId}
+          aria-autocomplete="list"
           placeholder={placeholder}
           autoComplete="off"
           className={inputBase}
         />
         {matches.length > 0 && (
-          <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg">
+          <div id={listId} role="listbox" aria-label="Suggestions" className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg">
             {matches.map((m) => (
-              <button key={m} type="button" onClick={() => add(m)} className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-sm text-gray-800 hover:bg-gray-50">
+              <button key={m} type="button" role="option" aria-selected={false} onClick={() => add(m)} className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-sm text-gray-800 hover:bg-gray-50">
                 <Icon name="plus" className="h-3.5 w-3.5 text-gray-400" />
                 {m}
               </button>
@@ -410,7 +415,7 @@ function Onboarding() {
 
 export default function OnboardingPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<div className="mx-auto max-w-2xl py-10 text-sm text-gray-500">Loading…</div>}>
       <Onboarding />
     </Suspense>
   );

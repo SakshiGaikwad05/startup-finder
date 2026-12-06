@@ -88,7 +88,7 @@ export function MarketingNav() {
 
   return (
     <>
-      <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? "border-b border-gray-200/80 bg-white/85 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-[#131210]/85" : "border-b border-transparent"}`}>
+      <header className={`sticky top-0 z-40 transition-colors duration-300 ${scrolled ? "border-b border-gray-200/80 bg-white/85 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-[#131210]/85" : "border-b border-transparent"}`}>
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/70 to-transparent" />
         <span ref={progressRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left bg-gradient-to-r from-brand-500 to-brand-300" style={{ transform: "scaleX(0)" }} />
         <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -102,7 +102,7 @@ export function MarketingNav() {
           </div>
           <div className="flex items-center gap-1.5">
             <ThemeToggle />
-            <Link href="/onboarding" className="btn-shine hidden items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-[13px] font-semibold text-white shadow-sm shadow-brand-500/25 transition-all hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-md sm:inline-flex">
+            <Link href="/onboarding" className="btn-shine hidden items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-[13px] font-semibold text-white shadow-sm shadow-brand-500/25 transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-md sm:inline-flex">
               Find my matches <Icon name="arrow-right" className="h-3.5 w-3.5" />
             </Link>
             <button
@@ -124,7 +124,7 @@ export function MarketingNav() {
         <div id="mobile-menu" ref={panel} role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex flex-col bg-white px-5 pb-8 pt-4 dark:bg-[#131210] md:hidden">
           <div className="flex items-center justify-between">
             <Brand />
-            <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100">
+            <button ref={closeRef} type="button" onClick={() => { setOpen(false); toggleRef.current?.focus(); }} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100">
               <Icon name="x" className="h-5 w-5" />
             </button>
           </div>

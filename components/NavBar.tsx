@@ -39,7 +39,7 @@ export function NavBar() {
   const active = (href: string) =>
     path === href || path.startsWith(href + "/") || (href === "/dashboard" && path.startsWith("/startups"));
   const link = (on: boolean) =>
-    `relative flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition-all duration-200 ${
+    `relative flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition-colors duration-200 ${
       on
         ? "bg-brand-50 text-brand-700 shadow-[inset_0_0_0_1px_rgba(34,93,220,0.12)] dark:bg-brand-100"
         : "text-gray-600 hover:bg-gray-100/80 hover:text-gray-900"
@@ -47,9 +47,9 @@ export function NavBar() {
 
   return (
     <>
-      <header className="nav-shell sticky top-0 z-30 border-b border-gray-200/80 bg-white/85 backdrop-blur-xl">
+      <header className="nav-shell sticky top-0 z-30 border-b border-gray-200/80 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-[#131210]/85">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/70 to-transparent" />
-        <nav aria-label="Main" className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr]">
+        <nav aria-label="Primary" className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr]">
           <Brand href={onboarding ? "/onboarding" : "/dashboard"} />
 
           {!onboarding && (
@@ -83,8 +83,8 @@ export function NavBar() {
 
       {!onboarding && (
         <nav
-          aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-gray-200 bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+          aria-label="Mobile tabs"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-gray-200 bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden dark:border-white/10 dark:bg-[#131210]/92"
         >
           {[...NAV, { ...PROFILE, label: "Profile" }].map((n) => {
             const on = active(n.href);
@@ -97,7 +97,7 @@ export function NavBar() {
               >
                 {on && <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand-500" />}
                 <span
-                  className={`flex h-7 w-11 items-center justify-center rounded-full transition-all duration-200 ${
+                  className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors duration-200 ${
                     on ? "bg-brand-100 shadow-[inset_0_0_0_1px_rgba(34,93,220,0.12)]" : "group-hover:bg-gray-100"
                   }`}
                 >

@@ -122,9 +122,9 @@ const faqSchema = {
 };
 
 const primaryCta =
-  "btn-shine btn-premium inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lg active:translate-y-0";
+  "btn-shine btn-premium inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lg active:translate-y-0";
 const secondaryCta =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-800 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-800 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md";
 
 function FeatureVisual({ kind }: { kind: FeatureKind }) {
   if (kind === "score") {
@@ -246,7 +246,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section aria-label="Sources we scan" className="border-y border-gray-200/70 bg-white/45 py-7 dark:border-white/10 dark:bg-white/[0.02]">
+      <section id="sources" aria-label="Sources we scan" className="scroll-mt-20 border-y border-gray-200/70 bg-white/45 py-7 dark:border-white/10 dark:bg-white/[0.02]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <p className="text-center text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400">Signals from public sources</p>
           <div className="source-marquee mt-5">
@@ -261,7 +261,7 @@ export default function LandingPage() {
           <p className="mt-5 text-center text-xs text-gray-500">Every source is free and public. Nothing sits behind a paywall.</p>
           <dl className="mx-auto mt-6 grid max-w-2xl grid-cols-3 gap-3 text-center">
             {[
-              { n: "12", l: "public sources" },
+              { n: String(SOURCES.length), l: "public sources" },
               { n: "0", l: "sign-ups needed" },
               { n: "100%", l: "matches explained" },
             ].map((s) => (

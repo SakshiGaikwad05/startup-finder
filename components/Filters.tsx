@@ -6,7 +6,7 @@ import { INDUSTRY_CATEGORIES } from "@/lib/classification";
 import { STAGE_LABELS } from "@/lib/funding";
 import { Icon } from "./Icon";
 
-export {
+import {
   AMOUNT_BUCKETS,
   ARRANGEMENT_OPTIONS,
   applyFilters,
@@ -19,17 +19,20 @@ export {
   STAGE_OPTIONS,
   type FilterState,
 } from "@/lib/filters";
-import {
+
+export {
   AMOUNT_BUCKETS,
   ARRANGEMENT_OPTIONS,
+  applyFilters,
   COUNTRY_OPTIONS,
   DEFAULT_FILTERS,
   EXPERIENCE_LEVELS,
+  filtersForProfile,
   FUNDING_DAY_OPTIONS,
   fundingWindow,
   STAGE_OPTIONS,
-  type FilterState,
-} from "@/lib/filters";
+};
+export type { FilterState };
 
 const daysLabel = (d: number) => (d === 180 ? "last 6 months" : `last ${d} days`);
 
@@ -112,24 +115,44 @@ function MultiSelect({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const away = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      btnRef.current?.focus();
+    };
     document.addEventListener("mousedown", away);
     document.addEventListener("keydown", esc);
+    // Focus the first option, so arrow keys and Enter work straight away.
+    listRef.current?.querySelector<HTMLElement>('[role="option"]')?.focus();
     return () => {
       document.removeEventListener("mousedown", away);
       document.removeEventListener("keydown", esc);
     };
   }, [open]);
+  /** Arrow keys / Home / End move between the options while the list is open. */
+  const moveFocus = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    const opts = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[role="option"]'));
+    if (!opts.length) return;
+    const i = opts.indexOf(document.activeElement as HTMLElement);
+    const next =
+      e.key === "Home" ? 0 : e.key === "End" ? opts.length - 1 : e.key === "ArrowDown" ? (i + 1) % opts.length : (i - 1 + opts.length) % opts.length;
+    e.preventDefault();
+    opts[next]?.focus();
+  };
   const names = selected.map((k) => options.find(([x]) => x === k)?.[1] ?? k);
   const summary = names.length === 0 ? anyLabel : names.length <= 2 ? names.join(", ") : `${names.length} selected`;
   return (
     <div ref={ref} className="relative">
       <button
+        ref={btnRef}
         type="button"
         aria-label={label}
         aria-haspopup="listbox"
@@ -143,7 +166,7 @@ function MultiSelect({
         <Icon name="chevron-down" className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div role="listbox" aria-multiselectable="true" aria-label={label} className="scroll-thin mt-1.5 max-h-56 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
+        <div ref={listRef} role="listbox" aria-multiselectable="true" aria-label={label} onKeyDown={moveFocus} className="scroll-thin mt-1.5 max-h-56 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
           <button
             type="button"
             role="option"
@@ -177,9 +200,21 @@ function MultiSelect({
 }
 
 function Group({ title, children, hint, defaultOpen = true, active = 0 }: { title: string; children: React.ReactNode; hint?: string; defaultOpen?: boolean; active?: number }) {
+  // Local state instead of a controlled `open` attribute: the user can close a group and it
+  // stays closed until a filter in it becomes active again.
+  const [open, setOpen] = useState(defaultOpen || active > 0);
+  const prevActive = useRef(active);
+  useEffect(() => {
+    if (active > 0 && prevActive.current !== active) setOpen(true);
+    prevActive.current = active;
+  }, [active]);
   return (
     // A group with an active filter is always shown open, so you can see what's filtering the list.
-    <details open={defaultOpen || active > 0} className="group border-t border-gray-200 py-4 first:border-t-0 first:pt-0">
+    <details
+      open={open}
+      onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
+      className="group border-t border-gray-200 py-4 first:border-t-0 first:pt-0"
+    >
       <summary className="flex list-none items-center justify-between gap-2 rounded-md text-sm font-semibold text-gray-900">
         <span className="flex items-center gap-2">
           {title}

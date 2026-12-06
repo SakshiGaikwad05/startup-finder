@@ -61,6 +61,16 @@
     cursor: not-allowed;
   }
 
+  /* Removes the 300ms double-tap zoom delay on touch devices. */
+  a,
+  button,
+  [role="button"],
+  select,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+
   h1,
   h2 {
     font-family: var(--font-display);
