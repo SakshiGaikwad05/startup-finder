@@ -13,6 +13,9 @@ import { parseResumeText } from "@/lib/resume/parse";
 import { rateLimit } from "@/lib/rate-limit";
 import { hashToken } from "@/lib/users";
 import { himalayasJob } from "@/sources/jobs/himalayas";
+import { companyFromPost, parseHiringPost } from "@/sources/social/hiring-post";
+import { redditJob, type RedditPost } from "@/sources/social/reddit";
+import { tweetsFromSearch, xJob, xQueries } from "@/sources/social/x";
 import { cleanWebsite, phStartup } from "@/sources/producthunt";
 import { launchedRecentlyEnough } from "@/lib/funding";
 import { beginnerIssueQuery, pickSuggestedIssue, popularRepoQuery, repoOf, type GhIssue } from "@/sources/oss";
@@ -338,6 +341,97 @@ t("Himalayas jobs: India or worldwide only, recent only, entry-level counts as f
   assert.equal(himalayasJob({ ...base, pubDate: Date.parse("2026-09-01T00:00:00Z") / 1000 }, now), null); // older than a week
   const entry = himalayasJob({ ...base, title: "Backend Engineer", seniority: ["Entry-level"] }, now)!;
   assert.equal(jobLevel(entry.title, entry.minExperience ?? null, null), "fresher");
+});
+
+console.log("social hiring posts");
+t("Reddit-style header: company, role and remote India location", () => {
+  const p = parseHiringPost({ title: "[Hiring] Acme | Backend Engineer | Remote (India)" })!;
+  assert.equal(p.company, "Acme");
+  assert.equal(p.title, "Backend Engineer");
+  assert.equal(p.location, "Remote (India)");
+});
+t("'at Company' is read, and the role keeps its seniority", () => {
+  const p = parseHiringPost({ title: "[HIRING] Senior Frontend Developer at Zerodha" })!;
+  assert.equal(p.company, "Zerodha");
+  assert.equal(p.title, "Senior Frontend Developer");
+});
+t("freelancers offering themselves are not hiring posts", () =>
+  assert.equal(parseHiringPost({ title: "[For Hire] Full stack dev looking for work" }), null));
+t("explicit Company: label, stopping before Role:", () =>
+  assert.equal(companyFromPost("Company: Acme Labs Role: ML Engineer (Remote, Pune)"), "Acme Labs"));
+t("a role title alone is not a company", () =>
+  assert.equal(companyFromPost("Hiring: Senior React Developer"), null));
+t("X-style post uses the named company, and falls back to the account name", () => {
+  const p = parseHiringPost({ title: "We're hiring a Backend Engineer at Acme!", body: "Remote (India). Apply now.", fallbackCompany: "Other" })!;
+  assert.equal(p.company, "Acme");
+  const f = parseHiringPost({ title: "We're hiring a Backend Engineer!", body: "Remote.", fallbackCompany: "Acme Labs" })!;
+  assert.equal(f.company, "Acme Labs");
+});
+t("Reddit post → recent job; old posts are skipped", () => {
+  const now = new Date("2026-10-15T00:00:00Z");
+  const post: RedditPost = {
+    id: "abc", title: "[Hiring] Acme | Backend Engineer | Remote", selftext: "Node.js and PostgreSQL. Apply!",
+    created_utc: Date.parse("2026-10-14T00:00:00Z") / 1000, permalink: "/r/hiring/comments/abc/x/", is_self: true,
+  };
+  const out = redditJob(post, now)!;
+  assert.equal(out.company, "Acme");
+  assert.equal(out.job.source, "reddit");
+  assert.equal(out.job.postedDate, "2026-10-14");
+  assert.equal(out.job.remote, "yes");
+  assert.ok(out.job.skills?.includes("Node.js") && out.job.skills?.includes("PostgreSQL"));
+  assert.equal(redditJob({ ...post, created_utc: Date.parse("2026-09-01T00:00:00Z") / 1000 }, now), null);
+});
+t("X tweet → job, and the SearchTimeline response is parsed", () => {
+  const now = new Date("2026-10-15T00:00:00Z");
+  const t = { id: "1", text: "We're hiring a Backend Engineer at Acme! Remote (India). https://t.co/x", createdAt: "Tue Oct 14 12:00:00 +0000 2026", user: { name: "Acme" }, applyUrl: "https://acme.com/jobs" };
+  const out = xJob(t, now)!;
+  assert.equal(out.company, "Acme");
+  assert.equal(out.job.source, "x");
+  assert.equal(out.job.applyUrl, "https://acme.com/jobs");
+  assert.equal(xJob({ ...t, createdAt: "Mon Sep 01 12:00:00 +0000 2026" }, now), null);
+  const data = {
+    search_by_raw_query: {
+      search_timeline: {
+        timeline: {
+          instructions: [
+            {
+              entries: [
+                {
+                  content: {
+                    itemContent: {
+                      tweet_results: {
+                        result: {
+                          __typename: "TweetWithVisibilityResults",
+                          tweet: {
+                            rest_id: "99",
+                            legacy: {
+                              full_text: "Hiring: Acme is hiring a QA Engineer. Remote.",
+                              created_at: "Tue Oct 14 12:00:00 +0000 2026",
+                              entities: { urls: [{ expanded_url: "https://acme.com/qa" }, { expanded_url: "https://x.com/acme" }] },
+                            },
+                            core: { user_results: { result: { core: { screen_name: "acme", name: "Acme" } } } },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    },
+  };
+  const [tw] = tweetsFromSearch(data);
+  assert.equal(tw.id, "99");
+  assert.equal(tw.user.screen_name, "acme");
+  assert.equal(tw.applyUrl, "https://acme.com/qa");
+});
+t("X searches come from the profile's target roles", () => {
+  const q = xQueries({ ...profile, target_roles: ["Backend Developer"], skills: [] });
+  assert.equal(q.length, 1);
+  assert.ok(q[0].includes("Backend Developer") && q[0].includes("hiring"));
 });
 
 console.log("open source");

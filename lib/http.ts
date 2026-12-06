@@ -145,6 +145,40 @@ export async function cachedText(
   }
 }
 
-export async function cachedJson<T = any>(url: string, maxAgeHours: number, opts: { headers?: Record<string, string> } = {}): Promise<T> {
+export async function cachedJson<T = any>(
+  url: string,
+  maxAgeHours: number,
+  opts: { skipRobots?: boolean; headers?: Record<string, string> } = {}
+): Promise<T> {
   return JSON.parse(await cachedText(url, maxAgeHours, opts)) as T;
+}
+
+/** POST a form (used for OAuth token endpoints). No robots check: it's an API, not a page. */
+export async function postForm(
+  url: string,
+  body: Record<string, string>,
+  opts: { headers?: Record<string, string> } = {}
+) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), settings.requestTimeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "User-Agent": settings.userAgent,
+        Accept: "application/json",
+        ...opts.headers,
+      },
+      body: new URLSearchParams(body),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw new FetchError(`HTTP ${res.status} for ${url}`, res.status);
+    return res;
+  } catch (e) {
+    if (e instanceof FetchError) throw e;
+    throw new FetchError(`Fetch failed for ${url}: ${(e as Error).message}`);
+  } finally {
+    clearTimeout(timer);
+  }
 }
