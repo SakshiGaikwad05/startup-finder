@@ -19,5 +19,17 @@ services:
         generateValue: true # lets a daily scheduler start discovery: POST /api/discover with header x-cron-secret
       - key: APP_PASSWORD
         sync: false # leave EMPTY for a public site; set it only to lock the whole site behind a login
+      - key: SOCIAL_INGEST_SECRET
+        generateValue: true # copy it into social_worker/.env (docs/LIVE_HIRING.md)
+      - key: PUBLIC_SITE_URL
+        sync: false # e.g. https://startup-finder.sakshii.tech
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false # optional: live-hiring alerts
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
       - key: SEARCH_API_KEY
         sync: false # optional (Brave Search API)
+# The social worker (social_worker/) is NOT deployed here: it's a long-running poller. Run it on a small
+# VPS with Docker or systemd (docs/LIVE_HIRING.md).

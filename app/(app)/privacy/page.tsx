@@ -33,7 +33,19 @@ export default function PrivacyPage() {
             <b>Browser storage</b> on your device only: your theme, dashboard filters and whether you hid the getting-started
             checklist.
           </li>
+          <li>
+            <b>Telegram alerts</b>, only if you connect them: your Telegram chat id, your alert settings, and a record of which posts
+            we sent you (so you never get the same one twice). Disconnecting or replying /stop removes the chat id.
+          </li>
         </Bullets>
+      </Section>
+
+      <Section title="Live hiring posts">
+        <p>
+          The Live hiring page shows public hiring posts from X, Reddit and Hacker News. We store the post text, its link, the
+          poster&apos;s public handle and any apply link or contact they included in the post, so you can open the original.
+          These are posts, not verified job listings.
+        </p>
       </Section>
 
       <Section title="Your resume">

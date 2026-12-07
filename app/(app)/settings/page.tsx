@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { AlertSettings } from "@/components/AlertSettings";
 import { api } from "@/components/api";
 import { Banner, btnPrimary, CardSkeleton, PageHeader } from "@/components/ui";
 
@@ -224,6 +225,10 @@ export default function SettingsPage() {
             </button>
           </div>
         </section>
+      </div>
+
+      <div className="lg:max-w-[calc(100%-384px)]">
+        <AlertSettings explorer={!!p.explorer} />
       </div>
 
       <ConfirmModal
