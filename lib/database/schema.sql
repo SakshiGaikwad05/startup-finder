@@ -207,3 +207,77 @@ CREATE TABLE IF NOT EXISTS discovery_runs (
   log          JSONB NOT NULL DEFAULT '[]',
   stats        JSONB NOT NULL DEFAULT '{}'
 );
+
+-- Social hiring posts are separate from company job-board listings. These records are
+-- explicitly sourced from public social posts and are never treated as verified jobs.
+CREATE TABLE IF NOT EXISTS social_hiring_posts (
+  id                  SERIAL PRIMARY KEY,
+  source_platform     TEXT NOT NULL CHECK (source_platform IN ('x', 'reddit')),
+  original_post_url   TEXT NOT NULL UNIQUE,
+  post_content        TEXT NOT NULL,
+  job_title           TEXT,
+  hiring_entity       TEXT,
+  location            TEXT,
+  work_mode           TEXT,
+  application_url     TEXT,
+  contact_info        TEXT,
+  original_posted_at  TIMESTAMPTZ,
+  discovered_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  dedupe_key          TEXT NOT NULL UNIQUE,
+  metadata            JSONB NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS social_hiring_posts_platform_posted_idx
+  ON social_hiring_posts (source_platform, original_posted_at DESC NULLS LAST, discovered_at DESC);
+CREATE INDEX IF NOT EXISTS social_hiring_posts_discovered_idx
+  ON social_hiring_posts (discovered_at DESC);
+
+CREATE TABLE IF NOT EXISTS social_ingestion_runs (
+  id           SERIAL PRIMARY KEY,
+  started_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  finished_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  status       TEXT NOT NULL CHECK (status IN ('done', 'partial', 'failed')),
+  results      JSONB NOT NULL DEFAULT '{}',
+  errors       JSONB NOT NULL DEFAULT '[]',
+  inserted     INT NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS social_ingestion_runs_started_idx
+  ON social_ingestion_runs (started_at DESC);
+
+-- ---------- live hiring posts (X / Reddit / HN), written only by POST /api/social-ingest ----------
+-- Upgrades the table above in place (idempotent). Dedupe: one row per (source_platform, external_id);
+-- dedupe_key (a hash of the normalized text) also drops the same post cross-posted to several places.
+ALTER TABLE social_hiring_posts ADD COLUMN IF NOT EXISTS external_id TEXT;
+ALTER TABLE social_hiring_posts ADD COLUMN IF NOT EXISTS author TEXT;
+ALTER TABLE social_hiring_posts ADD COLUMN IF NOT EXISTS community TEXT;           -- subreddit, "x", "hn"
+ALTER TABLE social_hiring_posts ADD COLUMN IF NOT EXISTS hiring_score INT NOT NULL DEFAULT 0;
+ALTER TABLE social_hiring_posts ADD COLUMN IF NOT EXISTS remote_scope TEXT;
+ALTER TABLE social_hiring_posts ADD COLUMN IF NOT EXISTS location_tags TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE social_hiring_posts ADD COLUMN IF NOT EXISTS flags TEXT[] NOT NULL DEFAULT '{}';   -- e.g. "unpaid", "equity_only"
+ALTER TABLE social_hiring_posts DROP CONSTRAINT IF EXISTS social_hiring_posts_source_platform_check;
+ALTER TABLE social_hiring_posts ADD CONSTRAINT social_hiring_posts_source_platform_check
+  CHECK (source_platform IN ('x', 'reddit', 'hn'));
+CREATE UNIQUE INDEX IF NOT EXISTS social_hiring_posts_source_external_uq
+  ON social_hiring_posts (source_platform, external_id);
+
+-- Opt-in alerts. alert_prefs: { enabled, telegram, minScore }. Telegram chat id is set only by the
+-- bot webhook after the user opens their one-time link; never exposed by /api/me.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS alert_prefs JSONB NOT NULL DEFAULT '{}';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_chat_id TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_link_hash TEXT UNIQUE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_link_expires_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS social_seen_at TIMESTAMPTZ;
+
+-- One row per (user, post, channel): the unique key is what stops duplicate alerts.
+CREATE TABLE IF NOT EXISTS social_notifications (
+  id          SERIAL PRIMARY KEY,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  post_id     INT NOT NULL REFERENCES social_hiring_posts(id) ON DELETE CASCADE,
+  channel     TEXT NOT NULL CHECK (channel IN ('telegram')),
+  match_score INT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'failed', 'skipped')),
+  error       TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  sent_at     TIMESTAMPTZ,
+  UNIQUE (user_id, post_id, channel)
+);
+CREATE INDEX IF NOT EXISTS social_notifications_pending_idx ON social_notifications (status, created_at) WHERE status = 'pending';

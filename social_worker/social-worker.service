@@ -1,0 +1,22 @@
+# systemd unit (alternative to Docker). Install:
+#   sudo cp social-worker.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now social-worker && journalctl -u social-worker -f
+[Unit]
+Description=Startup Finder live hiring worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=worker
+WorkingDirectory=/opt/startup-finder/social_worker
+EnvironmentFile=/opt/startup-finder/social_worker/.env
+ExecStart=/opt/startup-finder/social_worker/.venv/bin/python run.py
+Restart=always
+RestartSec=30
+# A crash loop (bad cookies, X change) shouldn't hammer anything:
+StartLimitIntervalSec=600
+StartLimitBurst=5
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target
