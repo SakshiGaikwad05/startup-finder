@@ -1,6 +1,7 @@
 // 1) Optional site-wide password (HTTP Basic Auth) — only when APP_PASSWORD is set.
 //    Leave it unset for a public deployment that anyone can use.
-// 2) Visitors without a profile cookie are sent to /onboarding before seeing app pages.
+// 2) Returning visitors on / go to /dashboard.
+// 3) Visitors without a profile cookie are sent to /onboarding before seeing app pages.
 import { NextResponse, type NextRequest } from "next/server";
 
 const APP_PAGES = ["/dashboard", "/yc-jobs", "/jobs", "/applications", "/settings", "/startups"];
@@ -26,6 +27,10 @@ export function middleware(req: NextRequest) {
   }
 
   const path = req.nextUrl.pathname;
+  // The landing page is static, so returning visitors are sent to the app here (as the old "/" redirect did).
+  if (path === "/" && req.cookies.get("sf_uid")?.value) {
+    return NextResponse.redirect(new URL("/dashboard", req.url));
+  }
   if (APP_PAGES.some((p) => path === p || path.startsWith(p + "/")) && !req.cookies.get("sf_uid")?.value) {
     return NextResponse.redirect(new URL("/onboarding", req.url));
   }
