@@ -284,7 +284,7 @@ export default function YcJobsPage() {
         <div className="flex flex-wrap gap-2">
           <Pill label="Remote" on={f.remote} onClick={() => set({ remote: !f.remote })} title="Remote jobs only" />
           <Pill label="Internships" on={f.internship} onClick={() => set({ internship: !f.internship })} title="Internship and trainee roles" />
-          <Pill label="Fresher-friendly" on={f.fresher} onClick={() => set({ fresher: !f.fresher })} title="Internships, entry-level, or 0–1 years asked" />
+          <Pill label="Fresher-friendly" on={f.fresher} onClick={() => set({ fresher: !f.fresher })} title="Internships, entry-level, or 0-1 years asked" />
           <Pill
             label="Open source"
             on={f.openSource}

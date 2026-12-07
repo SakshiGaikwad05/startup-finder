@@ -61,10 +61,26 @@
     cursor: not-allowed;
   }
 
+  /* Removes the 300ms double-tap zoom delay on touch devices. */
+  a,
+  button,
+  [role="button"],
+  select,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+
   h1,
   h2 {
     font-family: var(--font-display);
     letter-spacing: -0.015em;
+  }
+
+  /* Smooth, predictable scrolling for in-page anchors; keeps the sticky nav from covering the target. */
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
   /* Visible keyboard focus everywhere, never on mouse click. */
@@ -162,9 +178,198 @@
   }
 }
 
+::selection {
+  background: rgb(34 93 220 / 0.18);
+  color: var(--color-gray-900);
+}
+html.dark ::selection {
+  background: rgb(147 188 253 / 0.28);
+  color: #f4f2ee;
+}
+
 body {
   background: #f6f5f1;
   color: var(--color-gray-900);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Premium surface system.
+   A warm editorial canvas with soft, product-coloured light and a quiet dot grid. Components opt
+   into the surface tokens instead of hard-coding white so light/dark stay in sync.
+   --------------------------------------------------------------------------------------------- */
+:root {
+  --canvas: #f6f5f1;
+  --surface: #ffffff;
+  --surface-soft: #f8f7f4;
+  --ink: #191a1d;
+  --hairline: rgb(25 26 29 / 0.09);
+  --hairline-strong: rgb(25 26 29 / 0.14);
+  --shadow-sm: 0 1px 2px rgb(18 18 16 / 0.04);
+  --shadow-card: 0 1px 2px rgb(18 18 16 / 0.04), 0 10px 30px -18px rgb(18 18 16 / 0.22);
+  --shadow-lift: 0 2px 6px rgb(18 18 16 / 0.06), 0 22px 48px -22px rgb(18 18 16 / 0.32);
+  --radius-card: 18px;
+}
+
+html.dark {
+  --canvas: #131210;
+  --surface: #1a1917;
+  --surface-soft: #201f1c;
+  --ink: #f4f2ee;
+  --hairline: rgb(255 255 255 / 0.09);
+  --hairline-strong: rgb(255 255 255 / 0.16);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -18px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 2px 8px rgb(0 0 0 / 0.45), 0 24px 50px -20px rgb(0 0 0 / 0.8);
+}
+
+body.app-shell {
+  background-color: var(--canvas);
+  background-image: radial-gradient(900px 520px at 10% -12%, rgb(34 93 220 / 0.07), transparent 62%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+html.dark body.app-shell {
+  background-image: radial-gradient(900px 520px at 10% -12%, rgb(34 93 220 / 0.11), transparent 62%);
+}
+
+/* Surface primitives. */
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 240ms ease, border-color 240ms ease;
+}
+.surface-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--hairline-strong);
+}
+
+/* Page title accent used by the shared PageHeader. */
+/* Page-heading accent bar removed so headings read cleanly without a leading dash. */
+
+/* Section eyebrow: a short rule plus small tracked-out label. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brand-700);
+}
+/* No leading dash on the eyebrow: the label stands on its own, centred or left as the layout needs. */
+html.dark .eyebrow { color: #9cc0ff; }
+
+/* Display type for hero moments. */
+.display-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.4vw, 3.1rem);
+  line-height: 1.06;
+  letter-spacing: -0.038em;
+  font-weight: 700;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.display-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.14;
+  letter-spacing: -0.028em;
+  font-weight: 700;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* The signature moment: a soft, layered hero panel with a dot grid and a drifting glow. */
+.hero-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--hairline);
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.96), rgb(255 255 255 / 0.7) 70%, var(--color-brand-50)), var(--surface);
+  box-shadow: var(--shadow-card);
+}
+html.dark .hero-panel {
+  background: linear-gradient(135deg, rgb(32 31 28 / 0.96), rgb(22 35 61 / 0.45)), var(--surface);
+}
+.hero-panel::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -8%;
+  top: -60%;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(34 93 220 / 0.22), transparent 66%);
+  animation: glow-drift 12s ease-in-out infinite alternate;
+}
+@keyframes glow-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-40px, 34px, 0) scale(1.16); }
+}
+
+/* Live signal dot used beside status labels. */
+.signal-dot {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgb(16 185 129 / 0.16);
+}
+.signal-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1px solid rgb(16 185 129 / 0.6);
+  animation: signal-pulse 2s ease-out infinite;
+}
+@keyframes signal-pulse {
+  from { transform: scale(0.6); opacity: 0.9; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+
+/* Button sheen — a single, restrained highlight on the primary action. */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.24) 50%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.btn-shine:hover::after { transform: translateX(110%); }
+
+/* Orchestrated entrance. Stagger with the delay utilities. */
+.reveal-up { animation: reveal-up 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.reveal-delay-1 { animation-delay: 80ms; }
+.reveal-delay-2 { animation-delay: 160ms; }
+.reveal-delay-3 { animation-delay: 240ms; }
+.reveal-delay-4 { animation-delay: 320ms; }
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-panel::after,
+  .signal-dot::after { animation: none; }
+  .reveal-up { animation: none; }
+  .surface-card,
+  .btn-shine::after { transition: none; }
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -248,4 +453,262 @@ html.dark .text-violet-700 {
 }
 html.dark .text-sky-700 {
   color: #7dd3fc;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Marketing landing page.
+   Uses the same brand tokens as the app; one signature interaction (the cursor spotlight) plus
+   quiet supporting motion. Everything here degrades to a still, fully readable page.
+   --------------------------------------------------------------------------------------------- */
+.display-landing {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 6.4vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.landing-lede {
+  font-size: clamp(1rem, 1.5vw, 1.1rem);
+  line-height: 1.7;
+  color: var(--color-gray-600);
+  text-wrap: pretty;
+}
+.gradient-text {
+  background-image: linear-gradient(100deg, var(--color-brand-700), var(--color-brand-500) 52%, #7dd3fc);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+html.dark .gradient-text {
+  background-image: linear-gradient(100deg, #9cc0ff, #5f97f8 55%, #7dd3fc);
+}
+
+/* Cursor spotlight: a dot grid and a soft brand light follow the pointer across a surface. */
+.spot-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.spot-light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.spot-light {
+  background: radial-gradient(320px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(34 93 220 / 0.13), transparent 64%);
+}
+.spot-card:hover .spot-light {
+  opacity: 1;
+}
+html.dark .spot-light {
+  background: radial-gradient(320px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(125 211 252 / 0.1), transparent 64%);
+}
+
+/* Source strip: two identical sets, so a -50% translation loops without a seam. */
+.source-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-loop 42s linear infinite;
+}
+.source-marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-item {
+  flex: none;
+  margin-right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  border: 1px solid var(--hairline);
+  border-radius: 9999px;
+  background: var(--surface);
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-gray-600);
+  box-shadow: var(--shadow-sm);
+}
+@keyframes marquee-loop {
+  to { transform: translateX(-50%); }
+}
+
+/* Scroll reveals. No-JS visitors get everything visible via the <noscript> style in the layout. */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 480ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .display-landing { letter-spacing: -0.03em; }
+  .gradient-text { background: none; color: var(--color-brand-600); }
+  html.dark .gradient-text { color: #9cc0ff; }
+  .spot-light {
+    display: none;
+  }
+  .marquee-track { animation: none; }
+  .source-marquee { overflow-x: auto; scrollbar-width: none; }
+  .source-marquee::-webkit-scrollbar { display: none; }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Premium polish layer (Aceternity-style): grid + beams hero, blur-in headline, glow-border cards,
+   rotating conic border on the closing CTA, film grain. Transform/opacity only; all of it is
+   switched off for reduced-motion users.
+   --------------------------------------------------------------------------------------------- */
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Headline words blur in one by one. */
+.word-in {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(10px);
+  animation: word-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+@keyframes word-in {
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+
+/* Cards: a gradient ring that lights up around the cursor. */
+.spot-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--color-brand-400), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+}
+.spot-card:hover::before { opacity: 0.9; }
+
+/* Moving border: a conic gradient sweeps around the edge of a card. */
+.moving-border {
+  position: relative;
+  isolation: isolate;
+}
+.moving-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--border-angle), transparent 0 55%, var(--color-brand-400) 78%, #7dd3fc 90%, transparent 100%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  animation: border-spin 6s linear infinite;
+}
+@keyframes border-spin {
+  to { --border-angle: 360deg; }
+}
+
+/* Large stat numbers with a soft gradient. */
+.stat-number {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  background-image: linear-gradient(180deg, var(--color-gray-900), var(--color-gray-500));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Hairline section divider that fades at both ends. */
+.hairline-fade {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hairline-strong), transparent);
+}
+
+/* Film grain: removes gradient banding and gives the canvas a printed, expensive feel. */
+.grain::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+html.dark .grain::after { opacity: 0.06; mix-blend-mode: screen; }
+
+/* Primary buttons: layered depth with an inner highlight. */
+.btn-premium {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(18 18 16 / 0.2), 0 10px 28px -10px rgb(34 93 220 / 0.55);
+}
+.btn-premium:hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 2px 4px rgb(18 18 16 / 0.2), 0 16px 34px -10px rgb(34 93 220 / 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving-border::before { animation: none; }
+  .word-in { animation: none; opacity: 1; filter: none; transform: none; }
+}
+
+/* Trace: a ruled line runs through the four stages of one startup, ticked at each step. */
+@media (min-width: 768px) {
+  .trace-step { border-top: 1px solid var(--hairline-strong); padding-top: 1.25rem; }
+  .trace-step::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    margin-left: -3.5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--color-brand-600);
+  }
+}
+
+/* Preview: score bars fill in when the page loads, so the product visibly "does" something. */
+.bar-grow {
+  transform-origin: left;
+  animation: bar-grow 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(500ms + var(--i, 0) * 110ms);
+}
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .bar-grow { animation: none; } }
+
+@media (forced-colors: active) {
+  .gradient-text {
+    background: none;
+    color: CanvasText;
+  }
 }

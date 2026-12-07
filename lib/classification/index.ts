@@ -118,7 +118,7 @@ export function classifyStartup(input: ClassificationInput): Classification {
   if (!desc && input.tags.length === 0) {
     is_ai = null;
     conf = "low";
-    reasons.push("No company description available — AI status unknown");
+    reasons.push("No company description available. AI status unknown");
   } else if ((aiTags.length && (aiInPitch || aiMentions >= 2)) || (aiInPitch && aiMentions >= 3)) {
     is_ai = true;
     conf = "high";
@@ -132,7 +132,7 @@ export function classifyStartup(input: ClassificationInput): Classification {
   } else {
     is_ai = false;
     conf = aiMentions > 0 ? "medium" : "high";
-    reasons.push(aiMentions > 0 ? `Only ${aiMentions} passing AI mention(s) — not treated as an AI startup` : "No AI signals in description or tags");
+    reasons.push(aiMentions > 0 ? `Only ${aiMentions} passing AI mention(s). Not treated as an AI startup` : "No AI signals in description or tags");
   }
 
   let ai_category: string | null = null;

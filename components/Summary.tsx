@@ -2,7 +2,7 @@ import type { StartupView } from "@/lib/types";
 import { fundedWithin } from "@/lib/filters";
 import { settings } from "@/config/settings";
 import { TextMorph } from "torph/react";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 
 /** Which subset a summary tile stands for; clicking a tile filters the list to it. */
 export type SummaryPick = "all" | "great" | "good" | "jobs" | "ai" | "funded" | "new" | "email";
@@ -18,7 +18,21 @@ const countMorph = {
   respectReducedMotion: true,
 } as const;
 
-function Tile({ label, value, hint, tone, onClick }: { label: string; value: number; hint: string; tone?: string; onClick?: () => void }) {
+function Tile({
+  label,
+  value,
+  hint,
+  tone,
+  icon,
+  onClick,
+}: {
+  label: string;
+  value: number;
+  hint: string;
+  tone?: string;
+  icon: IconName;
+  onClick?: () => void;
+}) {
   const clickable = !!onClick && value > 0;
   return (
     <button
@@ -26,15 +40,16 @@ function Tile({ label, value, hint, tone, onClick }: { label: string; value: num
       onClick={onClick}
       disabled={!clickable}
       title={clickable ? `${hint}. Click to show them` : hint}
-      className="group min-w-[112px] shrink-0 snap-start rounded-xl bg-gray-50 p-3 text-left transition-colors enabled:hover:bg-brand-50 disabled:cursor-default sm:min-w-0"
+      className="group flex min-w-[118px] shrink-0 snap-start flex-col items-start gap-2 rounded-2xl border border-gray-200/80 bg-white p-3 text-left shadow-sm transition duration-200 enabled:hover:-translate-y-1 enabled:hover:border-brand-200 enabled:hover:shadow-md disabled:cursor-default sm:min-w-0"
     >
-      <div className={`font-display text-2xl font-bold leading-tight tabular-nums ${tone ?? "text-gray-900"}`}>
-        <TextMorph {...countMorph}>{String(value)}</TextMorph>
-      </div>
-      <div className="flex items-center gap-1 text-xs text-gray-500">
+      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600 transition-colors group-enabled:group-hover:bg-brand-100">
+        <Icon name={icon} className="h-3.5 w-3.5" />
+      </span>
+      <span className={`font-display text-2xl font-bold leading-none tabular-nums ${tone ?? "text-gray-900"}`}><TextMorph {...countMorph}>{String(value)}</TextMorph></span>
+      <span className="flex items-center gap-1 text-[11px] font-medium text-gray-500">
         {label}
         {clickable && <Icon name="arrow-right" className="h-3 w-3 text-gray-400 transition-colors group-hover:text-brand-700" />}
-      </div>
+      </span>
     </button>
   );
 }
@@ -44,23 +59,23 @@ export function Summary({ list, label, onPick }: { list: StartupView[]; label: s
   const potential = list.filter((s) => s.relevance === "potential").length;
   const pick = (p: SummaryPick) => (onPick ? () => onPick(p) : undefined);
   return (
-    <section aria-label={label} className="rounded-2xl border border-gray-200 bg-white p-4">
+    <section aria-label={label} className="surface-card p-4">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold text-gray-900">
           <TextMorph {...countMorph}>{label}</TextMorph>
         </h2>
-        <span className="hidden text-xs text-gray-500 sm:inline">Click a number to see those startups</span>
+        <span className="hidden text-xs text-gray-500 sm:inline">Tap a number to filter</span>
       </div>
       {/* Phones: one swipeable row. Larger screens: grid. */}
       <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-8">
-        <Tile label="Startups found" value={list.length} hint="Startups in this view" onClick={pick("all")} />
-        <Tile label="Great matches" value={strong} tone="text-emerald-700" hint="Have a job for your target role, in your locations, at your experience level" onClick={pick("great")} />
-        <Tile label="Good matches" value={potential} tone="text-amber-700" hint="Have a job that fits, with something to check (location or role)" onClick={pick("good")} />
-        <Tile label="Open jobs" value={list.reduce((n, s) => n + s.jobs.length, 0)} hint="All open jobs at these startups" onClick={pick("jobs")} />
-        <Tile label="AI startups" value={list.filter(isAiStartup).length} hint="AI is central to their product" onClick={pick("ai")} />
-        <Tile label="Funded recently" value={list.filter(isRecentlyFunded).length} hint="Raised money in the last 3 months" onClick={pick("funded")} />
-        <Tile label="New (2024+)" value={list.filter((s) => s.is_new_startup === true).length} hint="Founded in 2024 or later" onClick={pick("new")} />
-        <Tile label="With email" value={list.filter((s) => s.emails.length > 0).length} hint="A contact email is published on their website" onClick={pick("email")} />
+        <Tile icon="compass" label="Startups" value={list.length} hint="Startups in this view" onClick={pick("all")} />
+        <Tile icon="star" label="Great" value={strong} tone="text-emerald-700" hint="Strong matches" onClick={pick("great")} />
+        <Tile icon="circle" label="Good" value={potential} tone="text-amber-700" hint="Good matches" onClick={pick("good")} />
+        <Tile icon="briefcase" label="Open jobs" value={list.reduce((n, s) => n + s.jobs.length, 0)} hint="All open jobs" onClick={pick("jobs")} />
+        <Tile icon="cpu" label="AI" value={list.filter(isAiStartup).length} hint="AI-first startups" onClick={pick("ai")} />
+        <Tile icon="money" label="Funded" value={list.filter(isRecentlyFunded).length} hint="Funded recently" onClick={pick("funded")} />
+        <Tile icon="rocket" label="New" value={list.filter((s) => s.is_new_startup === true).length} hint="Founded in 2024 or later" onClick={pick("new")} />
+        <Tile icon="mail" label="With email" value={list.filter((s) => s.emails.length > 0).length} hint="Published contact email" onClick={pick("email")} />
       </div>
     </section>
   );

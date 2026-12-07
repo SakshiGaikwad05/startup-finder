@@ -12,8 +12,7 @@ export default function PrivacyPage() {
     <InfoPage title="Privacy" subtitle="Last updated October 2026">
       <Section title="In short">
         <p>
-          There are no accounts and no passwords. The app stores the profile you give it so it can match jobs to you. It doesn't
-          use ads, analytics or tracking, and it doesn't sell or share your data.
+          No accounts, no passwords, no ads or tracking. We store only the profile you give us, to match jobs to you.
         </p>
       </Section>
 
@@ -27,9 +26,8 @@ export default function PrivacyPage() {
             <b>Your tracking:</b> startups and jobs you save, application statuses and notes, and startups you pin.
           </li>
           <li>
-            <b>A login cookie</b> (<code>sf_uid</code>): a random token that links this browser to your profile. It contains
-            nothing about you, can&apos;t be read by page scripts, and lasts one year. The database keeps only a one-way hash of
-            it, and signing out deletes it.
+            <b>Login cookie</b> (<code>sf_uid</code>): a random token, one-way hashed in the database, readable only by the
+            server. Signing out deletes it.
           </li>
           <li>
             <b>Browser storage</b> on your device only: your theme, dashboard filters and whether you hid the getting-started
@@ -40,16 +38,13 @@ export default function PrivacyPage() {
 
       <Section title="Your resume">
         <p>
-          If you upload a resume, the PDF is read in memory to suggest skills and roles, then discarded. The file itself is never
-          saved. Only the skills and roles you confirm become part of your profile.
+          Your PDF is read in memory to suggest skills and roles, then discarded. Only what you confirm is saved.
         </p>
       </Section>
 
       <Section title="Your private link">
         <p>
-          Your private link carries its own random token, separate from your login cookie, and the database keeps only a hash
-          of it. Anyone with the link can open your profile, so keep it to yourself. Getting a new link on My profile turns the
-          old one off.
+          Anyone with the link can open your profile. Getting a new one on My profile disables the old link.
         </p>
       </Section>
 
@@ -63,18 +58,17 @@ export default function PrivacyPage() {
 
       <Section title="Company information">
         <p>
-          Startup details, founder names and LinkedIn profiles come from public sources such as Y Combinator company pages.
-          Company emails are shown only when the company publishes them on its own website.
+          Company details come from public sources such as YC pages. Emails are shown only when published on the company&apos;s own site.
         </p>
       </Section>
 
       <Section title="Deleting your data">
         <p>
-          Signing out removes the cookie from that browser. To have your profile and tracking deleted from the database, email{" "}
+          Signing out clears the cookie. To delete your profile and tracking, email{" "}
           <a href={`mailto:${CONTACT.email}`} className={textLink}>
             {CONTACT.email}
           </a>{" "}
-          with your private link, and it will be deleted.
+          with your private link.
         </p>
       </Section>
     </InfoPage>

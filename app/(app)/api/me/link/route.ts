@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
  * against the address they actually opened.
  */
 function redirectTo(path: string) {
-  return new NextResponse(null, { status: 307, headers: { Location: path, "Referrer-Policy": "no-referrer" } });
+  return new NextResponse(null, { status: 307, headers: { Location: path, "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" } });
 }
 
 export async function GET(req: Request) {

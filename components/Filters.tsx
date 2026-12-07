@@ -1,11 +1,12 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import { LOCATION_OPTIONS } from "@/lib/types";
 import { ROLE_CATEGORIES } from "@/lib/jobs/roles";
 import { INDUSTRY_CATEGORIES } from "@/lib/classification";
 import { STAGE_LABELS } from "@/lib/funding";
 import { Icon } from "./Icon";
 
-export {
+import {
   AMOUNT_BUCKETS,
   ARRANGEMENT_OPTIONS,
   applyFilters,
@@ -18,17 +19,20 @@ export {
   STAGE_OPTIONS,
   type FilterState,
 } from "@/lib/filters";
-import {
+
+export {
   AMOUNT_BUCKETS,
   ARRANGEMENT_OPTIONS,
+  applyFilters,
   COUNTRY_OPTIONS,
   DEFAULT_FILTERS,
   EXPERIENCE_LEVELS,
+  filtersForProfile,
   FUNDING_DAY_OPTIONS,
   fundingWindow,
   STAGE_OPTIONS,
-  type FilterState,
-} from "@/lib/filters";
+};
+export type { FilterState };
 
 const daysLabel = (d: number) => (d === 180 ? "last 6 months" : `last ${d} days`);
 
@@ -73,10 +77,144 @@ function Switch({ label, on, onChange, hint }: { label: string; on: boolean; onC
   );
 }
 
+function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: readonly (readonly [string, string])[] }) {
+  return (
+    <div className="relative">
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full cursor-pointer appearance-none rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-9 text-sm text-gray-800 hover:border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+      >
+        {options.map(([k, l]) => (
+          <option key={k} value={k}>
+            {l}
+          </option>
+        ))}
+      </select>
+      <Icon name="chevron-down" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+    </div>
+  );
+}
+
+/** Dropdown with checkboxes: opens inline (no clipping inside the scrolling panel) with its own scroll. */
+function MultiSelect({
+  label,
+  options,
+  selected,
+  onToggle,
+  onClear,
+  anyLabel = "Any",
+}: {
+  label: string;
+  options: readonly (readonly [string, string])[];
+  selected: string[];
+  onToggle: (k: string) => void;
+  onClear: () => void;
+  anyLabel?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      btnRef.current?.focus();
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    // Focus the first option, so arrow keys and Enter work straight away.
+    listRef.current?.querySelector<HTMLElement>('[role="option"]')?.focus();
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  /** Arrow keys / Home / End move between the options while the list is open. */
+  const moveFocus = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    const opts = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[role="option"]'));
+    if (!opts.length) return;
+    const i = opts.indexOf(document.activeElement as HTMLElement);
+    const next =
+      e.key === "Home" ? 0 : e.key === "End" ? opts.length - 1 : e.key === "ArrowDown" ? (i + 1) % opts.length : (i - 1 + opts.length) % opts.length;
+    e.preventDefault();
+    opts[next]?.focus();
+  };
+  const names = selected.map((k) => options.find(([x]) => x === k)?.[1] ?? k);
+  const summary = names.length === 0 ? anyLabel : names.length <= 2 ? names.join(", ") : `${names.length} selected`;
+  return (
+    <div ref={ref} className="relative">
+      <button
+        ref={btnRef}
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className={`flex w-full items-center justify-between gap-2 rounded-lg border bg-white py-2 pl-3 pr-3 text-left text-sm transition-colors hover:border-gray-400 ${
+          selected.length ? "border-brand-500 text-gray-900" : "border-gray-300 text-gray-800"
+        }`}
+      >
+        <span className="truncate">{summary}</span>
+        <Icon name="chevron-down" className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div ref={listRef} role="listbox" aria-multiselectable="true" aria-label={label} onKeyDown={moveFocus} className="scroll-thin mt-1.5 max-h-56 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
+          <button
+            type="button"
+            role="option"
+            aria-selected={selected.length === 0}
+            onClick={onClear}
+            className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] text-gray-700 hover:bg-gray-100"
+          >
+            <span className="flex h-4 w-4 items-center justify-center">{selected.length === 0 && <Icon name="check" className="h-3.5 w-3.5 text-brand-600" strokeWidth={2.5} />}</span>
+            {anyLabel}
+          </button>
+          {options.map(([k, l]) => {
+            const on = selected.includes(k);
+            return (
+              <button
+                key={k}
+                type="button"
+                role="option"
+                aria-selected={on}
+                onClick={() => onToggle(k)}
+                className={`flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] hover:bg-gray-100 ${on ? "font-medium text-gray-900" : "text-gray-700"}`}
+              >
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center">{on && <Icon name="check" className="h-3.5 w-3.5 text-brand-600" strokeWidth={2.5} />}</span>
+                {l}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Group({ title, children, hint, defaultOpen = true, active = 0 }: { title: string; children: React.ReactNode; hint?: string; defaultOpen?: boolean; active?: number }) {
+  // Local state instead of a controlled `open` attribute: the user can close a group and it
+  // stays closed until a filter in it becomes active again.
+  const [open, setOpen] = useState(defaultOpen || active > 0);
+  const prevActive = useRef(active);
+  useEffect(() => {
+    if (active > 0 && prevActive.current !== active) setOpen(true);
+    prevActive.current = active;
+  }, [active]);
   return (
     // A group with an active filter is always shown open, so you can see what's filtering the list.
-    <details open={defaultOpen || active > 0} className="group border-t border-gray-200 py-4 first:border-t-0 first:pt-0">
+    <details
+      open={open}
+      onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
+      className="group border-t border-gray-200 py-4 first:border-t-0 first:pt-0"
+    >
       <summary className="flex list-none items-center justify-between gap-2 rounded-md text-sm font-semibold text-gray-900">
         <span className="flex items-center gap-2">
           {title}
@@ -136,12 +274,13 @@ export function Filters({ f, set, defaults = DEFAULT_FILTERS }: { f: FilterState
   const days = fundingWindow(f);
   return (
     <div className="text-sm">
-      <Group title="Country" hint="Where the startup is headquartered (not where its investors are)" active={country === "any" ? 0 : 1}>
-        <div className="flex flex-wrap gap-2">
-          {COUNTRY_OPTIONS.map(([k, l]) => (
-            <Pill key={k} label={l} on={country === k} onClick={() => set({ ...f, country: k })} />
-          ))}
-        </div>
+      <Group title="Country" active={country === "any" ? 0 : 1}>
+        <Select
+          label="Country"
+          value={country}
+          onChange={(v) => set({ ...f, country: v as FilterState["country"] })}
+          options={COUNTRY_OPTIONS.map(([k, l]) => [k, k === "any" ? "Any country" : l])}
+        />
       </Group>
 
       <Group
@@ -149,100 +288,47 @@ export function Filters({ f, set, defaults = DEFAULT_FILTERS }: { f: FilterState
         hint={levels.length ? "Only jobs at these levels are shown" : "Pick Internship or Fresher to see entry-level jobs only"}
         active={levels.length}
       >
-        <div className="flex flex-wrap gap-2">
-          {EXPERIENCE_LEVELS.map(([k, l, hint]) => (
-            <Pill key={k} label={l} title={hint} on={levels.includes(k)} onClick={() => set({ ...f, levels: toggle(levels, k) })} />
-          ))}
-        </div>
+        <MultiSelect label="Role type" anyLabel="Any role type" options={EXPERIENCE_LEVELS.map(([k, l]) => [k, l] as const)} selected={levels} onToggle={(k) => set({ ...f, levels: toggle(levels, k) })} onClear={() => set({ ...f, levels: [] })} />
       </Group>
 
       <Group title="Job role" hint={roles.length ? "Only jobs in these roles are shown" : "Leave empty to see every role"} active={roles.length}>
-        <div className="flex flex-wrap gap-2">
-          {ROLE_CATEGORIES.map((r) => (
-            <Pill key={r} label={r} on={roles.includes(r)} onClick={() => set({ ...f, roles: toggle(roles, r) })} />
-          ))}
-        </div>
+        <MultiSelect label="Job role" anyLabel="Any role" options={ROLE_CATEGORIES.map((r) => [r, r] as const)} selected={roles} onToggle={(k) => set({ ...f, roles: toggle(roles, k) })} onClear={() => set({ ...f, roles: [] })} />
       </Group>
 
-      <Group
-        title="Recently funded"
-        active={(days != null ? 1 : 0) + (f.confirmedOnly ? 1 : 0)}
-        hint={days != null ? "By the date the round was announced" : "Any funding date"}
-      >
-        <div className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            {FUNDING_DAY_OPTIONS.map((d) => (
-              // One period at a time ("30 days" already includes "7 days").
-              // Funding spans months, so picking a period looks at all startups, not just today's changes.
-              // News-found startups usually have no jobs listed yet, so "Verified openings" is turned off too.
-              <Pill
-                key={d}
-                label={`${d} days`}
-                on={days === d}
-                onClick={() => set(days === d ? { ...f, fundingDays: null, funding: [] } : { ...f, fundingDays: d, funding: [], view: "all", hiringOnly: false })}
-              />
-            ))}
-            {days === 180 && <Pill label="6 months" on onClick={() => set({ ...f, fundingDays: null, funding: [] })} />}
-            <Pill label="Any time" on={days == null} onClick={() => set({ ...f, fundingDays: null, funding: [] })} />
-          </div>
-          <Switch
-            label="Confirmed announcements only"
-            hint="Hide planned rounds and unconfirmed reports"
-            on={!!f.confirmedOnly}
-            onChange={(v) => set({ ...f, confirmedOnly: v })}
-          />
-        </div>
+      <Group title="Recently funded" active={days != null ? 1 : 0}>
+        {/* One period at a time. Funding spans months, so picking a period looks at all startups, not just today's changes.
+            News-found startups usually have no jobs listed yet, so "Verified openings" is turned off too. */}
+        <Select
+          label="Recently funded"
+          value={days == null ? "any" : String(days)}
+          onChange={(v) => set(v === "any" ? { ...f, fundingDays: null, funding: [] } : { ...f, fundingDays: Number(v), funding: [], view: "all", hiringOnly: false })}
+          options={[
+            ["any", "Any time"],
+            ...FUNDING_DAY_OPTIONS.map((d) => [String(d), `Last ${d} days`] as [string, string]),
+            ...(days === 180 ? ([["180", "Last 6 months"]] as [string, string][]) : []),
+          ]}
+        />
       </Group>
 
       <Group title="Funding stage" active={stages.length} defaultOpen={stages.length > 0}>
-        <div className="flex flex-wrap gap-2">
-          {STAGE_OPTIONS.map((k) => (
-            <Pill key={k} label={STAGE_LABELS[k]} on={stages.includes(k)} onClick={() => set({ ...f, stages: toggle(stages, k), view: "all" })} />
-          ))}
-        </div>
+        <MultiSelect label="Funding stage" anyLabel="Any stage" options={STAGE_OPTIONS.map((k) => [k, STAGE_LABELS[k]] as const)} selected={stages} onToggle={(k) => set({ ...f, stages: toggle(stages, k), view: "all" })} onClear={() => set({ ...f, stages: [] })} />
       </Group>
 
       <Group title="Funding amount" active={amounts.length} defaultOpen={amounts.length > 0} hint="In US dollars. Amounts we couldn't read are hidden when this is on">
-        <div className="flex flex-wrap gap-2">
-          {AMOUNT_BUCKETS.map(([k, l]) => (
-            <Pill key={k} label={l} on={amounts.includes(k)} onClick={() => set({ ...f, amounts: toggle(amounts, k), view: "all" })} />
-          ))}
-        </div>
+        <MultiSelect label="Funding amount" anyLabel="Any amount" options={AMOUNT_BUCKETS.map(([k, l]) => [k, l] as const)} selected={amounts} onToggle={(k) => set({ ...f, amounts: toggle(amounts, k), view: "all" })} onClear={() => set({ ...f, amounts: [] })} />
       </Group>
 
       <Group title="Work arrangement" active={arrangements.length} defaultOpen={arrangements.length > 0} hint="Only what the job posting itself says">
-        <div className="flex flex-wrap gap-2">
-          {ARRANGEMENT_OPTIONS.map(([k, l]) => (
-            <Pill key={k} label={l} on={arrangements.includes(k)} onClick={() => set({ ...f, arrangements: toggle(arrangements, k) })} />
-          ))}
-        </div>
+        <MultiSelect label="Work arrangement" anyLabel="Any arrangement" options={ARRANGEMENT_OPTIONS.map(([k, l]) => [k, l] as const)} selected={arrangements} onToggle={(k) => set({ ...f, arrangements: toggle(arrangements, k) })} onClear={() => set({ ...f, arrangements: [] })} />
       </Group>
 
       <Group title="Location" active={f.locations.length}>
-        <div className="flex flex-wrap gap-2">
-          <Pill label="Anywhere" on={f.locations.length === 0} onClick={() => set({ ...f, locations: [] })} />
-          {LOCATION_OPTIONS.map((l) => (
-            <Pill
-              key={l}
-              label={l}
-              on={f.locations.includes(l)}
-              onClick={() => set({ ...f, locations: toggle(f.locations, l) })}
-              title={l === "Remote" ? "Remote jobs not restricted to another country" : l === "Remote - India" ? "Remote jobs explicitly open to India" : undefined}
-            />
-          ))}
-        </div>
+        <MultiSelect label="Location" anyLabel="Anywhere" options={LOCATION_OPTIONS.map((l) => [l, l] as const)} selected={f.locations} onToggle={(k) => set({ ...f, locations: toggle(f.locations, k) })} onClear={() => set({ ...f, locations: [] })} />
       </Group>
 
       <Group title="Show only" active={[f.hiringOnly, f.matchingOnly, f.emailOnly].filter(Boolean).length + (f.relevance ?? []).length}>
         <div className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            {[
-              ["strong", "Great matches"],
-              ["potential", "Good matches"],
-            ].map(([k, l]) => (
-              <Pill key={k} label={l} on={(f.relevance ?? []).includes(k)} onClick={() => set({ ...f, relevance: toggle(f.relevance ?? [], k) })} />
-            ))}
-          </div>
+          <MultiSelect label="Match quality" anyLabel="Any match quality" options={[["strong", "Great matches"], ["potential", "Good matches"]]} selected={f.relevance ?? []} onToggle={(k) => set({ ...f, relevance: toggle(f.relevance ?? [], k) })} onClear={() => set({ ...f, relevance: [] })} />
           <Switch
             label="Has verified job openings"
             hint="An open job read from a job board or their own careers page"
@@ -255,26 +341,18 @@ export function Filters({ f, set, defaults = DEFAULT_FILTERS }: { f: FilterState
       </Group>
 
       <Group title="Industry" active={types.length} defaultOpen={types.length > 0}>
-        <div className="flex flex-wrap gap-2">
-          <Pill label="Any" on={!types.length} onClick={() => set({ ...f, types: [] })} />
-          {INDUSTRY_CATEGORIES.map((t) => (
-            <Pill key={t} label={t} on={types.includes(t)} onClick={() => set({ ...f, types: toggle(types, t) })} />
-          ))}
-          {/* Profile preferences from onboarding that aren't one of the categories above stay removable. */}
-          {types
-            .filter((t) => !(INDUSTRY_CATEGORIES as readonly string[]).includes(t))
-            .map((t) => (
-              <Pill key={t} label={t === "AI" ? "AI (from your profile)" : t} on onClick={() => set({ ...f, types: toggle(types, t) })} />
-            ))}
-        </div>
+        <MultiSelect
+          label="Industry"
+          anyLabel="Any industry"
+          options={[...INDUSTRY_CATEGORIES, ...types.filter((t) => !(INDUSTRY_CATEGORIES as readonly string[]).includes(t))].map((t) => [t, t] as const)}
+          selected={types}
+          onToggle={(k) => set({ ...f, types: toggle(types, k) })}
+          onClear={() => set({ ...f, types: [] })}
+        />
       </Group>
 
       <Group title="Startup age" active={f.age.length} defaultOpen={f.age.length > 0}>
-        <div className="flex flex-wrap gap-2">
-          {AGE_OPTIONS.map(([k, l]) => (
-            <Pill key={k} label={l} on={f.age.includes(k)} onClick={() => set({ ...f, age: toggle(f.age, k) })} />
-          ))}
-        </div>
+        <MultiSelect label="Startup age" anyLabel="Any age" options={AGE_OPTIONS} selected={f.age} onToggle={(k) => set({ ...f, age: toggle(f.age, k) })} onClear={() => set({ ...f, age: [] })} />
       </Group>
 
       <button

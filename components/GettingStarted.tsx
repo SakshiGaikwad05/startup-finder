@@ -42,7 +42,7 @@ export function GettingStarted({ startups, onShowBest }: { startups: StartupView
     {
       done: reviewed,
       title: "See your best match",
-      body: "See the startup whose jobs fit your profile best.",
+      body: "The startup that fits you best.",
       cta: hasMatches ? (
         <button
           onClick={() => {
@@ -58,13 +58,13 @@ export function GettingStarted({ startups, onShowBest }: { startups: StartupView
     {
       done: saved,
       title: "Save a startup",
-      body: "Tap Save on any card to add it to your Applications list.",
+      body: "Save any card to track it later.",
       cta: null,
     },
     {
       done: tracked,
       title: "Track an application",
-      body: "After you apply, mark it as Applied so you remember to follow up.",
+      body: "Mark it Applied to follow up later.",
       cta: (
         <Link href="/applications" className={link}>
           Open Applications <Icon name="arrow-right" className="h-3.5 w-3.5" />
@@ -74,7 +74,7 @@ export function GettingStarted({ startups, onShowBest }: { startups: StartupView
     {
       done: copiedLink,
       title: "Keep your private link",
-      body: "Use it to open your profile on your phone or another laptop.",
+      body: "Open your profile on another device.",
       cta: (
         <Link href="/settings" onClick={() => mark(".link", setCopiedLink)} className={link}>
           Get my link <Icon name="arrow-right" className="h-3.5 w-3.5" />
@@ -87,7 +87,12 @@ export function GettingStarted({ startups, onShowBest }: { startups: StartupView
   if (dismissed || doneCount === steps.length) return null;
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5" aria-labelledby="first-steps">
+    <section className="surface-card p-4 sm:p-5" aria-labelledby="first-steps">
+      <div className="mb-3 flex items-center gap-1.5" aria-hidden="true">
+        {steps.map((s, i) => (
+          <span key={i} className={`h-1 flex-1 rounded-full transition-colors ${i < doneCount ? "bg-brand-500" : "bg-gray-200"}`} />
+        ))}
+      </div>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h2 id="first-steps" className="text-base font-semibold text-gray-900">

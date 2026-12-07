@@ -14,26 +14,43 @@ const NAV: { href: string; label: string; short?: string; icon: IconName }[] = [
 ];
 const PROFILE = { href: "/settings", label: "My profile", icon: "user" as IconName };
 
-/** Top bar: name left, main sections centred, profile + theme right (links from tablet up). Phones get a bottom tab bar. */
+/** Brand mark: a small compass dial with a warm "signal" pip. */
+function Brand({ href }: { href: string }) {
+  return (
+    <Link href={href} aria-label="Daily Startup Finder home" className="group flex shrink-0 items-center gap-2.5">
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-md shadow-brand-500/25 transition-transform duration-300 group-hover:-rotate-6">
+        <Icon name="compass" className="h-5 w-5" strokeWidth={2.2} />
+        <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-brand-400 ring-2 ring-white dark:ring-[#131210]" />
+      </span>
+      <span className="flex flex-col leading-none">
+        <span className="font-display text-[16px] font-bold tracking-tight text-gray-900 dark:text-gray-900">
+          Daily Startup <span className="text-brand-600">Finder</span>
+        </span>
+        <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.2em] text-gray-400 sm:block">Your daily signal</span>
+      </span>
+    </Link>
+  );
+}
+
+/** Top bar: brand left, main sections centred, profile + theme right (links from tablet up). Phones get a bottom tab bar. */
 export function NavBar() {
   const path = usePathname() ?? "";
   const onboarding = path.startsWith("/onboarding");
-  const active = (href: string) => path === href || path.startsWith(href + "/") || (href === "/dashboard" && path.startsWith("/startups"));
+  const active = (href: string) =>
+    path === href || path.startsWith(href + "/") || (href === "/dashboard" && path.startsWith("/startups"));
   const link = (on: boolean) =>
-    `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-      on ? "bg-brand-50 text-brand-700" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+    `relative flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition-colors duration-200 ${
+      on
+        ? "bg-brand-50 text-brand-700 shadow-[inset_0_0_0_1px_rgba(34,93,220,0.12)] dark:bg-brand-100"
+        : "text-gray-600 hover:bg-gray-100/80 hover:text-gray-900"
     }`;
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/90 backdrop-blur">
-        <nav aria-label="Main" className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr]">
-          <Link
-            href={onboarding ? "/onboarding" : "/dashboard"}
-            className="justify-self-start whitespace-nowrap rounded-lg font-display text-[17px] font-bold tracking-tight text-gray-900"
-          >
-            Daily Startup Finder
-          </Link>
+      <header className="nav-shell sticky top-0 z-30 border-b border-gray-200/80 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-[#131210]/85">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/70 to-transparent" />
+        <nav aria-label="Primary" className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr]">
+          <Brand href={onboarding ? "/onboarding" : "/dashboard"} />
 
           {!onboarding && (
             <div className="hidden items-center gap-1 sm:flex">
@@ -46,11 +63,17 @@ export function NavBar() {
             </div>
           )}
 
-          <div className={`flex items-center gap-1 justify-self-end ${onboarding ? "sm:col-start-3" : ""}`}>
+          <div className={`flex items-center gap-2 justify-self-end ${onboarding ? "sm:col-start-3" : ""}`}>
             {!onboarding && (
-              <Link href={PROFILE.href} aria-current={active(PROFILE.href) ? "page" : undefined} className={`hidden sm:flex ${link(active(PROFILE.href))}`}>
-                <Icon name={PROFILE.icon} className="h-4 w-4" />
-                {PROFILE.label}
+              <Link
+                href={PROFILE.href}
+                aria-current={active(PROFILE.href) ? "page" : undefined}
+                className={`hidden items-center gap-2 rounded-full border border-gray-200 bg-white px-1.5 py-1.5 text-[13px] font-semibold text-gray-700 shadow-sm transition-colors hover:border-brand-200 hover:text-brand-700 sm:flex ${active(PROFILE.href) ? "border-brand-200 text-brand-700" : ""}`}
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gray-100 text-gray-600">
+                  <Icon name={PROFILE.icon} className="h-3.5 w-3.5" />
+                </span>
+                <span className="pr-1">My profile</span>
               </Link>
             )}
             <ThemeToggle />
@@ -60,8 +83,8 @@ export function NavBar() {
 
       {!onboarding && (
         <nav
-          aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-gray-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+          aria-label="Mobile tabs"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-gray-200 bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden dark:border-white/10 dark:bg-[#131210]/92"
         >
           {[...NAV, { ...PROFILE, label: "Profile" }].map((n) => {
             const on = active(n.href);
@@ -70,9 +93,14 @@ export function NavBar() {
                 key={n.href}
                 href={n.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-medium ${on ? "text-brand-700" : "text-gray-500"}`}
+                className={`group relative flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold ${on ? "text-brand-700" : "text-gray-500"}`}
               >
-                <span className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${on ? "bg-brand-100" : ""}`}>
+                {on && <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand-500" />}
+                <span
+                  className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors duration-200 ${
+                    on ? "bg-brand-100 shadow-[inset_0_0_0_1px_rgba(34,93,220,0.12)]" : "group-hover:bg-gray-100"
+                  }`}
+                >
                   <Icon name={n.icon} className="h-5 w-5" strokeWidth={on ? 2.2 : 1.8} />
                 </span>
                 <span className="whitespace-nowrap">{"short" in n && n.short ? n.short : n.label}</span>

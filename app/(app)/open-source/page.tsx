@@ -229,7 +229,7 @@ export default function OpenSourcePage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Pill label="Company is hiring" on={hiring} onClick={() => setHiring(!hiring)} title="The YC company has open jobs" />
-          <Pill label="YC 2025–2026" on={recent} onClick={() => setRecent(!recent)} title="Companies from the 2025 and 2026 YC batches" />
+          <Pill label="YC 2025-2026" on={recent} onClick={() => setRecent(!recent)} title="Companies from the 2025 and 2026 YC batches" />
         </div>
         <p className="text-xs text-gray-500">
           Issues are open, unassigned and labelled good first issue or help wanted. Read the issue and comment before starting, so the
