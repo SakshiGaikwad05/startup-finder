@@ -19,6 +19,7 @@ export async function GET(req: Request) {
     ]);
     return NextResponse.json({ startups, lastRun: lastRun ?? null, freshSince: freshSince.toISOString(), profile: user.profile });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    console.error("api/startups failed:", e); // details stay in the server log, not in the response
+    return NextResponse.json({ error: "Could not load startups. Please try again." }, { status: 500 });
   }
 }

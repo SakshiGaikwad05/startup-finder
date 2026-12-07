@@ -18,9 +18,12 @@ export const LIMITS = {
 } as const;
 
 export function clientIp(req: Request): string {
-  // Render (and most proxies) put the real client first in X-Forwarded-For.
-  const fwd = req.headers.get("x-forwarded-for");
-  return (fwd?.split(",")[0] || req.headers.get("x-real-ip") || "unknown").trim();
+  // X-Forwarded-For is a list: each proxy appends the address it saw. Anything to the left of our own proxy
+  // is supplied by the client and can be forged to dodge limits, so count from the right. TRUSTED_PROXY_HOPS is
+  // how many proxies sit in front of the app (Render alone = 1, Cloudflare in front of Render = 2).
+  const hops = Math.max(1, Number(process.env.TRUSTED_PROXY_HOPS) || 1);
+  const parts = (req.headers.get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  return (parts.length ? parts[Math.max(0, parts.length - hops)] : req.headers.get("x-real-ip") || "unknown").trim();
 }
 
 /** Returns a 429 response if the client is over the limit, otherwise null (and records the hit). */

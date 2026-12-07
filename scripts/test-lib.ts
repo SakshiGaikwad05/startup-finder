@@ -474,12 +474,17 @@ t("tokens are stored as SHA-256 hex (same as Postgres encode(sha256(...),'hex') 
 
 console.log("rate limiting");
 t("6th new profile from the same IP within an hour is refused; other IPs aren't affected", () => {
-  const req = (ip: string) => new Request("http://x/api/me", { method: "POST", headers: { "x-forwarded-for": `${ip}, 10.0.0.1` } });
+  const req = (ip: string) => new Request("http://x/api/me", { method: "POST", headers: { "x-forwarded-for": ip } });
   for (let i = 0; i < 5; i++) assert.equal(rateLimit(req("203.0.113.7"), "createProfile"), null);
   const blocked = rateLimit(req("203.0.113.7"), "createProfile");
   assert.equal(blocked?.status, 429);
   assert.ok(Number(blocked?.headers.get("Retry-After")) > 0);
   assert.equal(rateLimit(req("198.51.100.9"), "createProfile"), null);
+});
+t("a forged left-hand X-Forwarded-For entry does not dodge the limit", () => {
+  const req = (fake: string) => new Request("http://x/api/me", { method: "POST", headers: { "x-forwarded-for": `${fake}, 192.0.2.50` } });
+  for (let i = 0; i < 5; i++) assert.equal(rateLimit(req(`198.51.100.${i}`), "createProfile"), null);
+  assert.equal(rateLimit(req("198.51.100.99"), "createProfile")?.status, 429);
 });
 
 console.log("YC jobs page");
