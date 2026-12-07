@@ -40,6 +40,9 @@ import { roleType, workArrangement } from "@/lib/jobs/arrangement";
 import { startupCategories } from "@/lib/classification";
 import { emailLabel, emailPriority } from "@/lib/emails";
 import { applyFilters, DEFAULT_FILTERS, fundingWindow, isOpenSource, isYcStartup, ycFundedWithin, type FilterState } from "@/lib/filters";
+import { normalizeSocialPost, htmlToText } from "@/lib/social-hiring/normalize";
+import { alertWorthy, matchSocialPost, type SocialPostRow } from "@/lib/social-hiring/store";
+import { digestText, readPrefs } from "@/lib/social-hiring/notify";
 
 const profile: CandidateProfile = JSON.parse(fs.readFileSync("config/candidate_profile.json", "utf8"));
 let passed = 0;
@@ -761,6 +764,105 @@ t("industry: profile 'AI' and new categories", () => {
   const ai = startup({ name: "AI", industry: "AI Startup", categories: ["AI & AI Agents"], is_ai: true });
   assert.equal(applyFilters([ai, list[0]], { ...anyF, types: ["AI"] }).length, 1);
   assert.equal(applyFilters([ai, list[0]], { ...anyF, types: ["SaaS"] })[0].name, "InA");
+});
+
+console.log("live hiring (ingest worker)");
+const NOW = Date.parse("2026-12-07T10:00:00Z");
+const xPost = (text: string, o: Record<string, unknown> = {}) =>
+  normalizeSocialPost({ source: "x", external_id: "1865", url: "https://x.com/acme/status/1865", text, author: "acme", posted_at: "2026-12-07T09:30:00Z", ...o }, NOW);
+const reason = (r: ReturnType<typeof normalizeSocialPost>) => (r.ok ? "ok" : r.reason);
+
+t("social: clear hiring tweets are kept, with role, entity and remote tags", () => {
+  const r = xPost("We're hiring a Backend Engineer (Node.js, Postgres). Remote - India. Apply: https://jobs.ashbyhq.com/acme/123");
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  assert.equal(r.post.job_title, "Backend Engineer");
+  assert.equal(r.post.hiring_entity, "@acme");
+  assert.equal(r.post.external_id, "1865");
+  assert.ok(r.post.location_tags.includes("Remote - India"), JSON.stringify(r.post.location_tags));
+  assert.equal(r.post.work_mode, "Remote");
+});
+t("social: job seekers, spam and non-tech roles are rejected", () => {
+  assert.equal(reason(xPost("I'm a full stack developer looking for a job, open to work! #OpenToWork")), "job_seeker");
+  assert.equal(reason(xPost("Hire me: React developer available for freelance work")), "job_seeker");
+  assert.equal(reason(xPost("We're hiring a sales executive for our Pune office")), "no_tech_role");
+  assert.equal(reason(xPost("Earn $500 per day as a remote web developer, no experience needed $100 bonus")), "spam");
+  assert.equal(reason(xPost("Thoughts on being a backend engineer in 2026?")), "not_hiring");
+});
+t("social: r/forhire [Hiring] beats seeker-ish words; [For Hire] is a seeker", () => {
+  const base = { source: "reddit", external_id: "abc12", url: "https://www.reddit.com/r/forhire/comments/abc12/x/", author: "founder1", community: "forhire" };
+  const hiring = normalizeSocialPost({ ...base, title: "[Hiring] Python Developer for data pipeline - $40/hr", text: "Looking for a job-ready python developer. DM portfolio." }, NOW);
+  assert.ok(hiring.ok, reason(hiring));
+  if (hiring.ok) assert.equal(hiring.post.hiring_entity, "u/founder1");
+  const seeker = normalizeSocialPost({ ...base, external_id: "abc13", url: "https://www.reddit.com/r/forhire/comments/abc13/x/", title: "[For Hire] Full stack developer, 5 yrs", text: "Available now" }, NOW);
+  assert.equal(reason(seeker), "job_seeker");
+});
+t("social: HN who-is-hiring comments use the 'Company | Role | Location' header", () => {
+  const r = normalizeSocialPost(
+    {
+      source: "hn", external_id: "50740373", url: "https://news.ycombinator.com/item?id=50740373", author: "alex", community: "whoishiring", posted_at: 1796268664,
+      text: "Via Agentic | AI Engineer (Forward Deployed) | Bengaluru, India | Hybrid | Full-time<p>We build agents&#x2F;tools. Email jobs&#x40;example.com",
+    },
+    Date.parse("2026-12-03T00:00:00Z")
+  );
+  assert.ok(r.ok, reason(r));
+  if (!r.ok) return;
+  assert.equal(r.post.hiring_entity, "Via Agentic");
+  assert.match(r.post.job_title, /AI Engineer/i);
+  assert.ok(r.post.location_tags.includes("Bangalore"), JSON.stringify(r.post));
+  assert.ok(r.post.post_content.includes("agents/tools"));
+});
+t("social: URLs must be the platform's own post URL; ids come from the URL if missing", () => {
+  assert.equal(reason(normalizeSocialPost({ source: "x", url: "https://evil.example/status/1", text: "We're hiring a software engineer" }, NOW)), "bad_url");
+  assert.equal(reason(normalizeSocialPost({ source: "reddit", url: "http://www.reddit.com/r/a/comments/1/x", text: "We're hiring a software engineer" }, NOW)), "bad_url");
+  const r = normalizeSocialPost({ source: "x", url: "https://twitter.com/acme/status/42", text: "We are hiring a software engineer, apply now" }, NOW);
+  assert.ok(r.ok && r.post.external_id === "42");
+  assert.equal(reason(xPost("We're hiring a software engineer", { posted_at: "2026-09-01T00:00:00Z" })), "too_old");
+});
+t("social: flags, apply links and dedupe key", () => {
+  const r = xPost("We're hiring a frontend developer intern (unpaid, equity only).", { application_url: "javascript:alert(1)" });
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  assert.deepEqual(r.post.flags.sort(), ["equity_only", "unpaid"]);
+  assert.equal(r.post.application_url, null);
+  const a = xPost("We're hiring a backend engineer https://t.co/aaa");
+  const b = xPost("We're hiring a BACKEND engineer!! https://t.co/bbb", { external_id: "999", url: "https://x.com/acme/status/999" });
+  const c = xPost("We're hiring a backend engineer https://t.co/aaa", { author: "other", external_id: "7", url: "https://x.com/other/status/7" });
+  assert.ok(a.ok && b.ok && c.ok);
+  if (a.ok && b.ok && c.ok) {
+    assert.equal(a.post.dedupe_key, b.post.dedupe_key); // same author, same text, different links
+    assert.notEqual(a.post.dedupe_key, c.post.dedupe_key); // a template tweet from another company is a different post
+  }
+});
+t("social: interns and cities named in the text", () => {
+  const r = xPost("We are hiring a Full Stack Developer intern (React, Node.js) in Pune. Apply now: https://beta.io/careers");
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  assert.equal(r.post.job_title, "Full Stack Developer intern");
+  assert.ok(r.post.location_tags.includes("Pune"), JSON.stringify(r.post.location_tags));
+  const m = matchSocialPost({ ...r.post, id: 1, discovered_at: "" } as unknown as SocialPostRow, profile);
+  assert.equal(m.experience_match.level, "fits");
+});
+t("social: htmlToText decodes HN entities and links", () => {
+  assert.equal(htmlToText('A &amp; B<p>see <a href="https:&#x2F;&#x2F;x.io">x.io</a>'), "A & B\n\nsee https://x.io");
+});
+t("social: matching and alert threshold", () => {
+  const r = xPost("We're hiring a Full Stack Developer (React, Node.js, PostgreSQL) - Remote India, freshers welcome");
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  const row = { ...r.post, id: 1, discovered_at: new Date(NOW).toISOString() } as unknown as SocialPostRow;
+  const m = matchSocialPost(row, profile);
+  assert.ok(m.relevance === "strong" || m.relevance === "potential", JSON.stringify(m));
+  assert.equal(alertWorthy(m, 40), true);
+  assert.equal(alertWorthy(m, 101), false);
+  assert.deepEqual(readPrefs({ enabled: true, minScore: 5 }), { enabled: true, minScore: 40 });
+  assert.deepEqual(readPrefs(null), { enabled: false, minScore: 65 });
+});
+t("social: Telegram digest escapes HTML and caps the list", () => {
+  const item = (i: number) => ({ id: i, user_id: 1, match_score: 80, chat_id: "1", job_title: `<b>Dev ${i}</b>`, hiring_entity: "A&B", source_platform: "reddit", community: "forhire", location: null, original_post_url: `https://www.reddit.com/r/forhire/comments/${i}/` });
+  const text = digestText([1, 2, 3, 4, 5, 6, 7].map(item) as any, "https://sf.example");
+  assert.ok(text.includes("&lt;b&gt;Dev 1&lt;/b&gt;") && text.includes("A&amp;B") && text.includes("r/forhire"));
+  assert.ok(text.includes("…and 2 more") && text.includes("https://sf.example/live-hiring"));
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);

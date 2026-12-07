@@ -4,7 +4,7 @@
 // 3) Visitors without a profile cookie are sent to /onboarding before seeing app pages.
 import { NextResponse, type NextRequest } from "next/server";
 
-const APP_PAGES = ["/dashboard", "/yc-jobs", "/jobs", "/applications", "/settings", "/startups"];
+const APP_PAGES = ["/dashboard", "/yc-jobs", "/live-hiring", "/jobs", "/applications", "/settings", "/startups"];
 
 export function middleware(req: NextRequest) {
   const password = process.env.APP_PASSWORD;
@@ -38,5 +38,7 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/health).*)"],
+  // Machine endpoints with their own secrets skip the optional site password: the social worker
+  // (api/social-ingest) and the Telegram bot webhook (api/telegram).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/health|api/social-ingest|api/telegram).*)"],
 };

@@ -61,6 +61,14 @@ Tables are created automatically on first request.
 
 Every source above is free. There are no paid APIs, paid databases or paid email tools, and nothing needs billing.
 
+### Live hiring (X / Reddit / Hacker News posts)
+A separate Python worker (`social_worker/`) polls Hacker News "Who is hiring", X (via twscrape) and, optionally, Reddit every few minutes.
+It sends new posts to `POST /api/social-ingest`. They show up in the **Live hiring** tab, and users who opt in get Telegram alerts.
+These are social posts, kept apart from verified job-board openings. Setup, risks (the X collector uses account cookies, which is
+against X's terms) and the ops checklist: [docs/LIVE_HIRING.md](docs/LIVE_HIRING.md).
+The `reddit` and `x` rows in the sources table are different: they attach posts to startups the app already tracks, during discovery.
+Live hiring is a standalone feed, ingested out of band so no scraping runs inside a web request.
+
 ### Sources that need checking by hand
 These were checked and are **not** automated:
 

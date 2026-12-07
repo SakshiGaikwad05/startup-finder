@@ -1,0 +1,3 @@
+httpx==0.28.1
+# X collector. Pin it and update deliberately: X changes its internal API and twscrape follows.
+twscrape==0.21.1

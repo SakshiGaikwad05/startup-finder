@@ -1,13 +1,15 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "./Icon";
 import { ThemeToggle } from "./ThemeToggle";
 
-/** `short` is the label in the phone tab bar, where six tabs share the width. */
+/** `short` is the label in the phone tab bar, where seven tabs share the width. */
 const NAV: { href: string; label: string; short?: string; icon: IconName }[] = [
   { href: "/dashboard", label: "Startups", icon: "compass" },
   { href: "/yc-jobs", label: "YC Jobs", icon: "rocket" },
+  { href: "/live-hiring", label: "Live hiring", short: "Live", icon: "radio" },
   { href: "/open-source", label: "Open Source", short: "Open src", icon: "github" },
   { href: "/jobs", label: "Jobs", icon: "briefcase" },
   { href: "/applications", label: "Applications", short: "Applied", icon: "clipboard" },
@@ -36,6 +38,7 @@ function Brand({ href }: { href: string }) {
 export function NavBar() {
   const path = usePathname() ?? "";
   const onboarding = path.startsWith("/onboarding");
+  const unseen = useUnseenCount(!onboarding && !path.startsWith("/live-hiring"));
   const active = (href: string) =>
     path === href || path.startsWith(href + "/") || (href === "/dashboard" && path.startsWith("/startups"));
   const link = (on: boolean) =>
@@ -58,6 +61,7 @@ export function NavBar() {
                 <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={link(active(n.href))}>
                   <Icon name={n.icon} className="h-4 w-4" />
                   {n.label}
+                  {n.href === "/live-hiring" && <UnseenBadge count={unseen} />}
                 </Link>
               ))}
             </div>
@@ -84,7 +88,7 @@ export function NavBar() {
       {!onboarding && (
         <nav
           aria-label="Mobile tabs"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-gray-200 bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden dark:border-white/10 dark:bg-[#131210]/92"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-gray-200 bg-white/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl sm:hidden dark:border-white/10 dark:bg-[#131210]/92"
         >
           {[...NAV, { ...PROFILE, label: "Profile" }].map((n) => {
             const on = active(n.href);
@@ -102,6 +106,9 @@ export function NavBar() {
                   }`}
                 >
                   <Icon name={n.icon} className="h-5 w-5" strokeWidth={on ? 2.2 : 1.8} />
+                  {n.href === "/live-hiring" && unseen > 0 && (
+                    <span className="absolute -right-0.5 -top-1 min-w-4 rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-4 text-white">{unseen > 9 ? "9+" : unseen}</span>
+                  )}
                 </span>
                 <span className="whitespace-nowrap">{"short" in n && n.short ? n.short : n.label}</span>
               </Link>
@@ -110,5 +117,40 @@ export function NavBar() {
         </nav>
       )}
     </>
+  );
+}
+
+/** In-app alert: posts that fit you since you last opened Live hiring. Polls every 5 minutes while the tab is visible. */
+function useUnseenCount(active: boolean) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!active) {
+      setCount(0);
+      return;
+    }
+    let stop = false;
+    const load = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch("/api/social/unseen", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : { count: 0 }))
+        .then((d) => !stop && setCount(Number(d.count) || 0))
+        .catch(() => {});
+    };
+    load();
+    const t = setInterval(load, 5 * 60_000);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
+  }, [active]);
+  return count;
+}
+
+function UnseenBadge({ count }: { count: number }) {
+  if (!count) return null;
+  return (
+    <span className="rounded-full bg-rose-600 px-1.5 text-[11px] font-bold leading-[18px] text-white" aria-label={`${count} new posts that fit you`}>
+      {count > 9 ? "9+" : count}
+    </span>
   );
 }

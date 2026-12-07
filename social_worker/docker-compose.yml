@@ -1,0 +1,9 @@
+# Run on any small VPS:  docker compose up -d --build   (logs: docker compose logs -f)
+services:
+  social-worker:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/app/data        # state.json + twscrape accounts.db survive restarts
+    mem_limit: 256m
