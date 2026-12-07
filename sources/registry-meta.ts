@@ -25,6 +25,22 @@ export const SOURCE_DEFS = [
       "Free public API, no key. Search with country=India returns remote jobs open to India (India-restricted or worldwide), newest first; cached 1h. Job links point to Himalayas as they ask. Replaces Remotive, whose robots.txt now disallows its API.",
   },
   {
+    id: "reddit",
+    name: "Reddit hiring posts",
+    kind: "job_board",
+    baseUrl: "https://www.reddit.com",
+    notes:
+      "Reddit listings of hiring subreddits (r/hiring, r/jobbit, r/forhire, r/developersIndia, r/RemoteJobs, r/startups). App-only OAuth when REDDIT_CLIENT_ID + REDDIT_CLIENT_SECRET are set, else public JSON (often blocked). Company, role and location are parsed from each post; posts without a clear company name are dropped. Reddit's robots.txt disallows generic crawlers; disable this source if you prefer not to read it.",
+  },
+  {
+    id: "x",
+    name: "X (Twitter) hiring posts",
+    kind: "job_board",
+    baseUrl: "https://x.com",
+    notes:
+      "Cookie scraping (needs X_AUTH_TOKEN and X_CT0 from a signed-in browser), using X's own SearchTimeline endpoint. Optional X_SEARCH_QUERY_ID when X rotates the query id. May break when X changes its web app, and may go against X's terms: your choice to enable.",
+  },
+  {
     id: "funding_rss",
     name: "Funding news (Inc42, ET, Entrackr, YourStory, TechCrunch, Crunchbase News)",
     kind: "news",

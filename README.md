@@ -52,6 +52,8 @@ Tables are created automatically on first request.
 | `yc` | Hiring YC companies (recent batches: India, US and fully remote); HQ country, other offices, founders + LinkedIn, founded year, jobs | yc-oss open dataset + public YC company pages (robots.txt allows them). Up to 60 new pages/run, cached 20h |
 | `producthunt` | Startups that launched on Product Hunt in the last 3 months with 100+ upvotes | Official API, needs `PRODUCT_HUNT_TOKEN` |
 | `himalayas` | Remote jobs open to India (India-only or worldwide) | Public API, no key, cached 1h |
+| `reddit` | Hiring posts from r/hiring, r/jobbit, r/forhire, r/developersIndia, r/RemoteJobs and r/startups, attached to startups already tracked | Official app-only OAuth with `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` (free app), else public JSON which Reddit often blocks. Company/role/location parsed from the post; unclear company names are dropped |
+| `x` | Hiring posts from X searches for your target roles, attached to startups already tracked | Cookie scraping: needs `X_AUTH_TOKEN` + `X_CT0` (and optionally `X_SEARCH_QUERY_ID`). No free public search exists. May break, and may go against X's terms |
 | `funding_rss` | Funding announcements (date, amount, round, investors, article URL, confirmed/planned/rumored) | Free RSS: Inc42, ET Tech Funding, ET Startups, Entrackr, YourStory, TechCrunch Fundraising + Startups, Crunchbase News |
 | `company_careers` | Careers page, jobs from public Greenhouse / Lever / Ashby boards or schema.org JobPosting, public emails | For known startups with a website |
 | `search` | Profile-generated queries → public ATS job boards | Optional, needs `SEARCH_API_KEY` (Brave Search API, has a free tier) |
